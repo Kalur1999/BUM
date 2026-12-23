@@ -1,0 +1,57 @@
+BetterUnturnedMaps (BUM) License
+
+Copyright (c) 2026 Kalur1999
+
+You may:
+
+1. Use the mod for free, for any purpose. Maps you make with it are yours,
+   and you may sell them.
+2. Share unmodified copies of the official releases for free, as long as this
+   file stays with them.
+3. Read the source code.
+4. Copy (including forking on GitHub) and change the source code in order to
+   prepare, test and submit a contribution, such as a pull request, to the
+   official repository.
+
+You may not, without written permission from the copyright holder:
+
+1. Publish or share a modified version, except as part of a contribution to
+   the official repository.
+2. Sell the mod, or charge for access to it.
+3. Use its code in another project.
+4. Remove this file or claim the mod as your own.
+
+Contributions: when you submit a contribution, you confirm that you have the
+right to submit it, and you give the copyright holder a permanent, worldwide,
+free and irrevocable permission to use, change and distribute it as part of
+the mod, under this license or any other.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. THE COPYRIGHT
+HOLDER IS NOT LIABLE FOR ANY CLAIM OR DAMAGE THAT COMES FROM USING IT.
+
+------------------------------------------------------------------------------
+
+This license does not cover Harmony (0Harmony.dll), which comes with the mod
+under its own license:
+
+MIT License
+
+Copyright (c) 2017 Andreas Pardeike
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,0 +1,17 @@
+{
+	"IsEnabled": true,
+	"Name": "BetterUnturnedMaps",
+	"Version": "1.0.1.0",
+	"Dependencies": [],
+	"Assemblies":
+	[
+		{
+			"Path": "/0Harmony.dll",
+			"Role": "Client"
+		},
+		{
+			"Path": "/BetterUnturnedMaps.dll",
+			"Role": "Client"
+		}
+	]
+}

@@ -1,0 +1,88 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>BetterUnturnedMaps</AssemblyName>
+    <RootNamespace>BetterUnturnedMaps</RootNamespace>
+    <!-- The one place to bump the version: DLL, in-game title, .module file and zip name follow it. -->
+    <Version>1.1.3</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS0612;CS0618;CS1591;MSB3277</NoWarn>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <!-- Override on the command line: dotnet build -p:UnturnedDir="X:\path\to\Unturned" -->
+    <UnturnedDir Condition="'$(UnturnedDir)' == ''">D:\steamgame\steamapps\common\Unturned</UnturnedDir>
+    <ManagedDir>$(UnturnedDir)\Unturned_Data\Managed</ManagedDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="Lib.Harmony" Version="2.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp"><HintPath>$(ManagedDir)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(ManagedDir)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(ManagedDir)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(ManagedDir)\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(ManagedDir)\UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>$(ManagedDir)\UnityEngine.PhysicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TerrainModule"><HintPath>$(ManagedDir)\UnityEngine.TerrainModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(ManagedDir)\UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(ManagedDir)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIModule"><HintPath>$(ManagedDir)\UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(ManagedDir)\UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AnimationModule"><HintPath>$(ManagedDir)\UnityEngine.AnimationModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ScreenCaptureModule"><HintPath>$(ManagedDir)\UnityEngine.ScreenCaptureModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AudioModule"><HintPath>$(ManagedDir)\UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(ManagedDir)\Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SystemEx"><HintPath>$(ManagedDir)\SystemEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEx"><HintPath>$(ManagedDir)\UnityEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnturnedDat"><HintPath>$(ManagedDir)\UnturnedDat.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SDG.Glazier.Runtime"><HintPath>$(ManagedDir)\SDG.Glazier.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SDG.NetPak.Runtime"><HintPath>$(ManagedDir)\SDG.NetPak.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="com.rlabrecque.steamworks.net"><HintPath>$(ManagedDir)\com.rlabrecque.steamworks.net.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.IO.Compression" />
+  </ItemGroup>
+
+  <!-- Copy build output + Harmony + module file into dist/BetterUnturnedMaps, then zip it as dist/BetterUnturnedMaps-<Version>.zip -->
+  <Target Name="BumDist" AfterTargets="Build">
+    <PropertyGroup>
+      <DistDir>$(MSBuildThisFileDirectory)..\..\dist\BetterUnturnedMaps</DistDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <HarmonyDll Include="$(NuGetPackageRoot)lib.harmony\2.4.2\lib\net48\0Harmony.dll" />
+    </ItemGroup>
+    <ItemGroup>
+      <ModuleExtras Include="$(MSBuildThisFileDirectory)..\..\module\*.module;$(MSBuildThisFileDirectory)..\..\module\*.txt;$(MSBuildThisFileDirectory)..\..\module\*.bat" />
+    </ItemGroup>
+    <RemoveDir Directories="$(DistDir)" />
+    <MakeDir Directories="$(DistDir)" />
+    <Copy SourceFiles="$(TargetPath);$(TargetDir)$(TargetName).pdb;@(HarmonyDll);@(ModuleExtras)" DestinationFolder="$(DistDir)" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)..\..\LICENSE" DestinationFiles="$(DistDir)\LICENSE.txt" />
+
+    <!-- Stamp the module file with this build's version. -->
+    <PropertyGroup>
+      <ModuleText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\..\module\BetterUnturnedMaps.module'))</ModuleText>
+      <ModuleText>$([System.Text.RegularExpressions.Regex]::Replace($(ModuleText), '"Version":\s*"[^"]*"', '"Version": "$(Version).0"'))</ModuleText>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(DistDir)\BetterUnturnedMaps.module" Lines="$(ModuleText)" Overwrite="true" />
+
+    <!-- Zip with a top-level BetterUnturnedMaps folder (that's what goes into Unturned\Modules). -->
+    <PropertyGroup>
+      <ZipStage>$(BaseIntermediateOutputPath)zipstage</ZipStage>
+      <ZipFile>$(MSBuildThisFileDirectory)..\..\dist\BetterUnturnedMaps-$(Version).zip</ZipFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <DistFiles Include="$(DistDir)\*.*" Exclude="$(DistDir)\*.pdb" />
+    </ItemGroup>
+    <RemoveDir Directories="$(ZipStage)" />
+    <Copy SourceFiles="@(DistFiles)" DestinationFolder="$(ZipStage)\BetterUnturnedMaps" />
+    <ZipDirectory SourceDirectory="$(ZipStage)" DestinationFile="$(ZipFile)" Overwrite="true" />
+    <Message Importance="high" Text="Zipped $(ZipFile)" />
+  </Target>
+
+</Project>
