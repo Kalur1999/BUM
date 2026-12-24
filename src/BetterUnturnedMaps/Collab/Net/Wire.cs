@@ -83,6 +83,8 @@ namespace BetterUnturnedMaps.Collab.Net
 
         // Assets / Workshop
         AssetManifest = 140,
+        /// <summary>A foliage collection made in the editor: id, name, still exists, items. Versions before 1.2 ignore it.</summary>
+        Collection = 141,
     }
 
     public sealed class Packet

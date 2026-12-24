@@ -18,7 +18,7 @@ The mod ends up in `dist/BetterUnturnedMaps`, with a zip next to it. Close the g
 |---|---|
 | `Core` | Startup, settings, access to the vanilla editor, Harmony patches |
 | `UI` | Theme, icons, translations |
-| `Features` | One class per window, registered in `Core/Bum.cs` |
+| `Features` | One class per window, registered in `Core/Bum.cs`. The ones in the Tools list are in `Features/Tools` |
 | `Collab/Net` | Steam and TCP connections |
 | `Collab/Sync` | One class per part of the map that syncs |
 

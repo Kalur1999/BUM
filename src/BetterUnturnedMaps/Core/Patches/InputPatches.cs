@@ -97,23 +97,15 @@ namespace BetterUnturnedMaps.Core.Patches
         }
     }
 
-    /// <summary>
-    /// Vanilla SelectionTool pastes on plain V and vanilla objects paste on Ctrl+V. Our clipboard uses Shift+C/V/D,
-    /// so hide C/V/D from vanilla while Shift is held to avoid double-pastes.
-    /// </summary>
+    /// <summary>A key that runs one of our commands must not also do something in the game.</summary>
     [HarmonyPatch(typeof(InputEx), nameof(InputEx.GetKeyDown))]
     internal static class InputExGetKeyDownPatch
     {
         public static bool Prefix(KeyCode key, ref bool __result)
         {
-            if (!Bum.IsEditorReady || !Settings.Current.ClipboardHotkeys) return true;
-            if ((key == KeyCode.C || key == KeyCode.V || key == KeyCode.D) &&
-                (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)))
-            {
-                __result = false;
-                return false;
-            }
-            return true;
+            if (!Hotkeys.Takes(key)) return true;
+            __result = false;
+            return false;
         }
     }
 }

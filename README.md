@@ -6,9 +6,11 @@ BetterUnturnedMaps. Co-op for the Unturned map editor, plus a bunch of editor to
 
 Terrain, objects, foliage, roads, spawns, volumes and lighting all sync while you work. It goes through Steam so there's no port forwarding. No player limit unless the host sets one.
 
-[Download](../../releases) | [Guide](docs/GUIDE.md) | [Report a bug](../../issues)
+[Download](../../releases/latest) | [Guide](docs/GUIDE.md) | [Report a bug](../../issues)
 
 ## Installing
+
+**Get `BetterUnturnedMaps-x.x.x.zip` from [Releases](../../releases/latest).** Don't use the green Code > Download ZIP button. That's only the source code, there's no .dll in it and the game won't load it. Same goes for the "Source code" files under a release.
 
 Drop the `BetterUnturnedMaps` folder from the zip into `Unturned/Modules`, then launch with `Start Unturned (no BattlEye).bat` from inside that folder. Steam has to be open.
 
@@ -38,15 +40,28 @@ Guests are view-only at first. The host has to press Edit next to their name.
 - faster foliage bake and chart render
 - Russian translation
 
-`F8` hides the whole thing. The rest is in the [guide](docs/GUIDE.md).
+The Tools button has the rest:
+
+- your own foliage collections (pick trees, rocks and grass, set how common each is, paint)
+- replacing every copy of an object, tree or grass with another one
+- playing the map from where your camera is, then going back to the editor
+- move arrows, undo and copy paste for roads
+- random terrain with erosion, PNG and RAW16 heightmaps, painting only between two heights
+- a city generator that lays out road pieces and buildings
+- editing `Config.json` and filling spawn tables from pictures
+- 2x and 4x map pictures, camera effects, object lists for Excel
+- how much of each Workshop mod the map really uses
+- your own hotkeys
+
+`F8` hides the whole thing and `Ctrl+Space` searches every command. The rest is in the [guide](docs/GUIDE.md).
 
 ![Browse window](docs/browse.png)
 
-![Lighting window](docs/light.png)
+![Collections and the Tools window](docs/tools.png)
 
 ## Problems
 
-**Toolbar isn't there:** you launched from Steam, use the .bat.
+**Toolbar isn't there:** you launched from Steam, use the .bat. Still nothing? Check that `Unturned/Modules/BetterUnturnedMaps/BetterUnturnedMaps.dll` exists. If it doesn't, you downloaded the source code instead of the [release](../../releases/latest).
 
 **Game closes instantly:** Steam isn't running.
 

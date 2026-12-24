@@ -46,6 +46,15 @@ namespace BetterUnturnedMaps.Features
             Try("undo", all || name == "undo", TestUndo);
             Try("lighting", all || name == "lighting", TestLighting);
             Try("limits", all || name == "limits", TestLimits);
+            Try("files", all || name == "files", TestFiles);
+            Try("plans", all || name == "plans", TestPlans);
+            Try("collections", all || name == "collections", TestCollections);
+            Try("roads", all || name == "roads", TestRoads);
+            Try("objecttools", all || name == "objecttools", TestObjectsTools);
+            Try("trees", all || name == "trees", TestTrees);
+            Try("land", all || name == "land", TestLand);
+            Try("mapsettings", all || name == "mapsettings", TestSettingsFile);
+            Try("loot", all || name == "loot", TestLoot);
             int fail = results.Count(r => r.StartsWith("FAIL"));
             results.Add($"SUMMARY {name}: {results.Count - fail} passed, {fail} failed");
             return results;
@@ -882,7 +891,7 @@ namespace BetterUnturnedMaps.Features
                     EditorObjects.isBuilding = parts.Length < 2 || parts[1] != "0";
                     return true;
             }
-            return TryEditingCommand(c, parts, rest, dev);
+            return TryEditingCommand(c, parts, rest, dev) || TryToolCommand(c, parts, rest, dev);
         }
     }
 }

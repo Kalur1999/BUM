@@ -94,7 +94,7 @@ namespace BetterUnturnedMaps.Features
 
 
         private string ClipFile => Path.Combine(Bum.DataDir, "clipboard.json");
-        private string LibraryDir => Path.Combine(Bum.DataDir, "Prefabs");
+        internal static string LibraryDir => Path.Combine(Bum.DataDir, "Prefabs");
 
         public override bool CapturesWorldMouse => Placing && !EditorApi.IsFlying;
 
@@ -401,14 +401,6 @@ namespace BetterUnturnedMaps.Features
         {
             bool typing = !EditorApi.KeysAllowed;
             bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-            bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
-            if (!typing && Settings.Current.ClipboardHotkeys && !EditorApi.IsFlying && shift && !ctrl)
-            {
-                if (Input.GetKeyDown(KeyCode.C)) Copy();
-                if (Input.GetKeyDown(KeyCode.V)) BeginPlacing();
-                if (Input.GetKeyDown(KeyCode.D) && Copy()) BeginPlacing();
-            }
-
             hasPreview = false;
             if (!Placing || EditorApi.IsFlying) return;
             if (!typing && Input.GetKeyDown(KeyCode.R)) PasteYaw = Mathf.Repeat(PasteYaw + (shift ? -15f : 15f), 360f);

@@ -97,6 +97,10 @@ namespace BetterUnturnedMaps.Core
                 case ObjectAsset o: AddPrefab(parts, o.GetOrLoadModel(true), upright); break;
                 case ItemBarricadeAsset b: AddPrefab(parts, b.barricade, upright); break;
                 case ItemStructureAsset s: AddPrefab(parts, s.structure, upright); break;
+                case ItemAsset i: AddPrefab(parts, i.item, upright); break;
+                case VehicleAsset v: AddPrefab(parts, v.GetOrLoadModel(), upright); break;
+                case AnimalAsset an: AddPrefab(parts, an.client, Matrix4x4.identity); break;
+                case ResourceAsset tree: AddPrefab(parts, tree.modelGameObject, Matrix4x4.identity); break;
                 case FoliageResourceInfoAsset r: AddPrefab(parts, Assets.find(r.resource)?.modelGameObject, Matrix4x4.identity); break;
                 case FoliageObjectInfoAsset fo:
                     var inner = Assets.find(fo.obj);

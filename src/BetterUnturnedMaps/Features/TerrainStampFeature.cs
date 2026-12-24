@@ -362,6 +362,15 @@ namespace BetterUnturnedMaps.Features
             public ClipboardFeature.PasteResult Content;
         }
 
+        /// <summary>Paste heights exactly where the stamp says, whatever is set in this window. Can be undone and moved like any paste.</summary>
+        public string PasteHeightsAt(TerrainStamp st, float edge)
+        {
+            var keep = (Heights, Blend, Falloff, Strength, PasteHeights);
+            (Heights, Blend, Falloff, Strength, PasteHeights) = (HeightMode.Absolute, BlendMode.Replace, edge, 1f, true);
+            try { return PasteAt(st, MakePlacement(st, st.OriginX, st.OriginZ, 0, false, 0f), quiet: false); }
+            finally { (Heights, Blend, Falloff, Strength, PasteHeights) = keep; }
+        }
+
         public string Paste(Vector3 center, bool atOrigin = false)
         {
             if (Stamp == null) return "no stamp";
@@ -964,7 +973,7 @@ namespace BetterUnturnedMaps.Features
                 }
             Gui.Hint(L.F("Stamps are saved in {0}. Copy terrain in one map and load it in another.", StampDir));
 
-            Gui.Section("Import heightmap (RAW16)");
+            Gui.Section("Import heightmap (PNG or RAW16)");
             rawPath = Gui.LabeledText("File", "st_raw", rawPath, 50);
             GUILayout.BeginHorizontal();
             rawW = Gui.IntField("W/H px", "st_rw", rawW, 60);
@@ -978,20 +987,20 @@ namespace BetterUnturnedMaps.Features
             rawSizeX = Gui.FloatField("Size X/Z m", "st_rsx", rawSizeX, 70);
             rawSizeZ = Gui.FloatField(null, "st_rsz", rawSizeZ);
             GUILayout.EndHorizontal();
-            if (GUILayout.Button(L.T("Load RAW as stamp")))
+            if (GUILayout.Button(L.T("Load as stamp")))
             {
                 try
                 {
                     Stamp = TerrainStamp.FromRaw16(rawPath.Trim('"', ' '), rawW, rawH, rawMinY, rawMaxY, rawSizeX, rawSizeZ);
                     Heights = HeightMode.Absolute;
-                    Gui.Success(L.F("RAW loaded as a stamp: {0}. Press Place at cursor", Stamp.Summary));
+                    Gui.Success(L.F("Loaded as a stamp: {0}. Press Place at cursor", Stamp.Summary));
                 }
                 catch (Exception e)
                 {
-                    Gui.Error(L.F("RAW import failed: {0}", e.Message));
+                    Gui.Error(L.F("Import failed: {0}", e.Message));
                 }
             }
-            Gui.Hint(L.T("W/H 0 = square, auto-detected from file size. Works with World Machine / Gaea / any 16-bit RAW export."));
+            Gui.Hint(L.T("For RAW files, W/H 0 means square. PNG files know their own size; 16-bit PNG gives the smoothest ground."));
         }
 
         private void DrawMoveSection()

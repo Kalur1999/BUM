@@ -109,6 +109,7 @@ namespace BetterUnturnedMaps.Collab
             Modules.Add(new ResourceSync());
             Modules.Add(new LightingSync());
             Modules.Add(new AssetSync());
+            Modules.Add(new CollectionSync());
             foreach (var m in Modules) m.Register(this);
         }
 

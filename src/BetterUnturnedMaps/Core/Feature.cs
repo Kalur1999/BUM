@@ -16,6 +16,8 @@ namespace BetterUnturnedMaps.Core
         public virtual string Icon => null;
         /// <summary>Toolbar group: 0 people, 1 building, 2 map, 3 help.</summary>
         public virtual int Group => 2;
+        /// <summary>One line about the tool. Set = the tool is listed in the Tools window instead of the toolbar.</summary>
+        public virtual string About => null;
         /// <summary>Small number on the toolbar button (0 = none).</summary>
         public virtual int Badge => 0;
         /// <summary>Tools that change the map are switched off for view-only guests.</summary>
@@ -28,6 +30,14 @@ namespace BetterUnturnedMaps.Core
         public Rect WindowRect;
         internal int WindowId;
         internal Vector2 Scroll;
+
+        internal bool JustOpened;
+
+        /// <summary>Open the window in front of the others.</summary>
+        public void Show()
+        {
+            WindowOpen = JustOpened = true;
+        }
 
         public virtual void OnInit() { }
         public virtual void OnEditorLoaded() { }

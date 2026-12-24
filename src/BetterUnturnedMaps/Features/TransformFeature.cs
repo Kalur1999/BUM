@@ -17,7 +17,7 @@ namespace BetterUnturnedMaps.Features
         public override string Icon => "move";
         public override int Group => 1;
         public override bool EditsMap => true;
-        public override Vector2 DefaultWindowSize => new Vector2(370, 500);
+        public override Vector2 DefaultWindowSize => new Vector2(370, 640);
 
         private bool hasCopy;
         private Vector3 copyPosition, copyScale;
@@ -113,6 +113,67 @@ namespace BetterUnturnedMaps.Features
             return changed;
         }
 
+        private float gap;
+        private bool nextFromBrowse;
+        private static readonly string[] Sides = { "Left side", "Right side", "Behind", "In front", "Below", "On top" };
+
+        /// <summary>Put a copy (or another object) right against one side of the selected object, as seen from the camera.</summary>
+        public static Transform PlaceNextTo(Transform t, int side, float gap, ObjectAsset other)
+        {
+            var lo = EditorApi.FindObject(t);
+            if (lo?.asset == null || Collab.CollabSession.ViewOnly) return null;
+            var asset = other ?? lo.asset;
+            var cam = Quaternion.Euler(0f, EditorApi.Yaw, 0f);
+            var want = side == 0 ? cam * Vector3.left : side == 1 ? cam * Vector3.right : side == 2 ? cam * Vector3.back : side == 3 ? cam * Vector3.forward : side == 4 ? Vector3.down : Vector3.up;
+            // The object's own axis that points that way best, so rotated pieces still line up.
+            int axis = 0;
+            float best = -1f;
+            for (int i = 0; i < 3; i++)
+            {
+                float d = Mathf.Abs(Vector3.Dot(t.rotation * Unit(i), want));
+                if (d > best) { best = d; axis = i; }
+            }
+            var dir = t.rotation * Unit(axis);
+            float sign = Mathf.Sign(Vector3.Dot(dir, want));
+            LevelObjects.step++;
+            var made = LevelObjects.registerAddObject(t.position, t.rotation, t.localScale, asset, null);
+            if (made == null) return null;
+            Bounds a = EditorApi.LocalBounds(t, lo.GUID.ToString()), b = EditorApi.LocalBounds(made, asset.GUID.ToString());
+            float scale = t.localScale[axis];
+            float distance = (a.center[axis] - b.center[axis]) * scale + sign * ((a.extents[axis] + b.extents[axis]) * Mathf.Abs(scale) + gap);
+            var from = made.position;
+            LevelObjects.registerTransformObject(made, from + dir * distance, made.rotation, made.localScale, from, made.rotation, made.localScale);
+            if (other == null)
+            {
+                var copy = EditorApi.FindObject(made);
+                if (copy != null)
+                {
+                    EditorApi.CustomMaterialRef(copy) = EditorApi.CustomMaterialRef(lo);
+                    EditorApi.MaterialIndexRef(copy) = EditorApi.MaterialIndexRef(lo);
+                    EditorApi.ReapplyMaterials(copy);
+                }
+            }
+            EditorApi.SelectObjects(new[] { made }, false);
+            return made;
+        }
+
+        private static Vector3 Unit(int axis) => axis == 0 ? Vector3.right : axis == 1 ? Vector3.up : Vector3.forward;
+
+        private void DrawNextTo(Transform t)
+        {
+            Gui.Section("Place next to it");
+            var browse = Bum.Get<BrowseFeature>()?.Selected as ObjectAsset;
+            nextFromBrowse = GUILayout.Toggle(nextFromBrowse && browse != null, browse == null ? L.T("Pick an object in Browse to place that instead of a copy") : L.F("Place {0} instead of a copy", browse.objectName));
+            for (int row = 0; row < 3; row++)
+            {
+                GUILayout.BeginHorizontal();
+                for (int i = row * 2; i < row * 2 + 2; i++)
+                    if (GUILayout.Button(L.T(Sides[i]), GUILayout.MinWidth(100))) PlaceNextTo(t, i, gap, nextFromBrowse ? browse : null);
+                GUILayout.EndHorizontal();
+            }
+            gap = Gui.FloatField("Gap, m", "tr_gap", gap);
+        }
+
         public override void DrawWindow()
         {
             var items = Selection();
@@ -171,6 +232,7 @@ namespace BetterUnturnedMaps.Features
             GUILayout.EndHorizontal();
 
             if (!objects) return;
+            if (items.Count == 1 && lo?.asset != null) DrawNextTo(first);
             Gui.Section("Handles");
             int coordinate = EditorObjects.dragCoordinate == EDragCoordinate.LOCAL ? 1 : 0;
             int now = Gui.Segment(coordinate, new[] { "World", "Local" });

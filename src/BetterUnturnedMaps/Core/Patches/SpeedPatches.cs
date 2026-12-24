@@ -99,6 +99,10 @@ namespace BetterUnturnedMaps.Core.Patches
                 high = Level.TERRAIN;
             }
 
+            int scale = Features.PictureSizePatch.For(width, height);
+            width *= scale;
+            height *= scale;
+
             var heights = new Color[heightStrip.width + 1];
             for (int i = 0; i < heights.Length; i++) heights[i] = heightStrip.GetPixel(i, 0);
             var looks = new Dictionary<int, Look>();

@@ -26,8 +26,7 @@ namespace BetterUnturnedMaps.Core
         public string LastJoinCode = "";
         public bool ShowToolbar = true;
         public bool ToolbarFree;                        // false = docked bottom-middle; true = where the user dragged it
-        public KeyCode ToggleUiKey = KeyCode.F8;
-        public bool ClipboardHotkeys = true;          // Shift+C / Shift+V / Shift+D
+        public Dictionary<string, string> Keys = new Dictionary<string, string>(); // changed hotkeys: command id -> "Ctrl+K"
         public bool AutoBackupEnabled = true;
         public int AutoBackupMinutes = 10;
         public int AutoBackupKeep = 20;
@@ -40,6 +39,11 @@ namespace BetterUnturnedMaps.Core
         public string Language = "en";                  // "en" or "ru"
         public List<string> Favourites = new List<string>(); // asset GUIDs starred in Browse
         public bool ShowSpawnLabels = false;
+        public string MenuPrefab = "";                  // prefab shown in the main menu, "" = none
+        public float[] MenuPlace = { 0f, 0f, 0f, 0f };  // x, y, z, turn
+        public bool Discord;                            // off until the user asks for it
+        public string DiscordAppId = "";
+        public bool DiscordMapName;
         public float UiScale = 1f;
         public List<Bookmark> Bookmarks = new List<Bookmark>();
         public Dictionary<string, float[]> WindowRects = new Dictionary<string, float[]>();

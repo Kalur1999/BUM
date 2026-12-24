@@ -13,12 +13,13 @@ Install steps are in the [README](../README.md). This page explains every window
 - [Search](#search)
 - [Assets](#assets)
 - [Bookmarks, backups and stats](#bookmarks-backups-and-stats)
+- [Tools](#tools)
 - [Undo](#undo)
 - [Where files are saved](#where-files-are-saved)
 
 ## Toolbar and windows
 
-Click a button on the toolbar to open or close its window. You can drag the toolbar anywhere; **Help** has a button that puts it back. F8 hides everything.
+Click a button on the toolbar to open or close its window. You can drag the toolbar anywhere; **Help** has a button that puts it back. F8 hides everything. Ctrl+Space opens a search with every window, editor tab and command in it.
 
 Drag a window by its title and resize it from the bottom right corner. The mod remembers where you left it. Hold the right mouse button to fly, like in the vanilla editor.
 
@@ -56,7 +57,9 @@ If you already have the map, only the parts that differ are downloaded. Files th
 
 Objects, barricades, volumes, nodes, terrain, foliage, trees, roads, spawns, spawn tables and lighting all update live.
 
-The navigation bake and the level's config files don't. Do those on the host, then have everyone rejoin.
+Foliage collections do too.
+
+Navigation and the level's config files don't. Do those on the host, then have everyone rejoin.
 
 If two people change the same thing at the same moment, the last change wins. If your map looks wrong, use the buttons under **Something looks wrong?** to get that part from the host again.
 
@@ -73,6 +76,8 @@ Click a foliage type to put it on the vanilla foliage brush. T opens this list w
 Type exact numbers for the position, rotation and scale of what you selected. With several things selected, the position moves the whole group, while rotation and scale apply to each one.
 
 There are also buttons to drop to the ground, stand upright, reset the scale, and copy the values to something else.
+
+**Place next to it** puts a copy right against the side you pick, with a gap if you want one. Pick an object in Browse to place that one instead of a copy.
 
 ## Clipboard
 
@@ -94,7 +99,7 @@ Copies a rectangle of terrain, with the trees, roads, objects and spawns on it.
 
 After pasting you can still move, raise, rotate, mirror or remove the piece. Press **Done** before you edit inside it, because moving it again throws those edits away.
 
-You can save pieces and use them in other maps. You can also import RAW16 heightmaps from programs like World Machine or Gaea.
+You can save pieces and use them in other maps. You can also import PNG and RAW16 heightmaps from programs like World Machine or Gaea. Use 16-bit PNGs, because 8-bit ones come out as steps.
 
 ## Spawns
 
@@ -141,6 +146,83 @@ If a friend places something from a Workshop item you don't have, it's invisible
 **Backups** zips the saved map every 10 minutes and keeps the last 20. Autosave is off until you turn it on. Before restoring a backup, the mod makes one of your current files.
 
 **Stats** counts what's in the map and finds objects stacked in the same spot, which usually come from pasting twice.
+
+## Tools
+
+The **Tools** button opens a list of extra windows.
+
+### Collections
+
+A collection is a mix the foliage brush paints with, like 60% pine, 30% birch and 10% rocks. Make one, add trees, rocks or grass, set the sliders and press **Paint with this**.
+
+Collections are saved in the map's `Bundles` folder. In co-op everyone gets them right away.
+
+### Replace
+
+Swaps every copy of an object, tree or grass for another one, on the whole map or around the camera. It can also remove trees from mods you don't have.
+
+### Highlight
+
+Boxes around every copy of the selected object, everything from one mod, or objects with a broken scale. **Previous** and **Next** fly between them. Tags let you name objects and find them again, and they stay on your PC. Only the 300 closest get a box.
+
+### Roads
+
+Open Environment > Roads and click a road point. You get move arrows and a ring that shows the real width.
+
+| Input | What it does |
+|---|---|
+| Ctrl+click | Pick more points |
+| Ctrl+Z / Ctrl+X | Undo and redo |
+| Ctrl+B / Ctrl+N | Copy and paste a point |
+| Delete | Remove the picked points |
+
+### Land
+
+Makes random hills, mountains, islands, plateaus or dunes, for the whole map or the region from the Terrain window. The same seed always gives the same land. It replaces the heights that are there; Ctrl+Z in the terrain tool brings them back.
+
+You can also limit the material brush to a height range, or fill a height and slope range in one go. **Merge doubled ground materials** cleans up tiles that have the same material twice.
+
+### Play
+
+Closes the editor, starts the map in singleplayer where your camera is, and brings you back when you leave. The pause menu in the test game has flying, healing, ammo, skills and game commands. It uses its own save, so your normal singleplayer progress isn't touched. Leave a co-op session first.
+
+### View and selection
+
+Shows place names, region borders, object counts per region and the shapes zombies walk around. You can also choose what the mouse is allowed to select.
+
+### Map settings
+
+Everything in `Config.json` with a search box. Only settings you change are written. Most of them need the map to load again.
+
+### Pictures and lists
+
+Map pictures at 2x or 4x size, lists of objects, spawns and assets as `.csv`, and the selected objects as an `.obj` model for Blender. A 4x chart of a big map can take minutes, and the game stands still while it works.
+
+### Mod usage
+
+Shows how many assets of each Workshop mod the map uses. You can copy just the used objects, trees and materials into the map, so players may not need the whole mod. Items, vehicles and animals still need it. If a mod keeps everything in one master bundle, that whole file is copied.
+
+Ask the author before you publish their work, and test the map with the mod turned off.
+
+### City
+
+Pick the five road pieces and some buildings and it lays out streets with buildings along them. If a piece faces the wrong way, turn it with the degree button. One Ctrl+Z removes the whole city.
+
+### Spawn tables
+
+Add items, vehicles and animals to spawn tables by clicking their pictures.
+
+### Camera
+
+Zoom, tilt, blur and colours for screenshots. Only you see them.
+
+### Menu and Discord
+
+Puts one of your prefabs in the main menu, and can show on Discord that you're making a map. Discord needs an application ID that you make yourself, and it's off until you turn it on.
+
+### Hotkeys
+
+Change any key, or give one to a window or editor tab.
 
 ## Undo
 

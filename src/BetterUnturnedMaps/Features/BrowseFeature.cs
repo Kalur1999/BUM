@@ -46,11 +46,12 @@ namespace BetterUnturnedMaps.Features
         public override void OnUpdate()
         {
             Thumbnails.Tick();
-            if (VanillaUi.FoliageToolActive && Input.GetKeyDown(KeyCode.T) && EditorApi.KeysAllowed)
-            {
-                if (WindowOpen && tab == 2) WindowOpen = false;
-                else ShowTab(2);
-            }
+        }
+
+        public void ToggleFoliage()
+        {
+            if (WindowOpen && tab == 2) WindowOpen = false;
+            else ShowTab(2);
         }
 
         public void ShowTab(int index, string search = "")

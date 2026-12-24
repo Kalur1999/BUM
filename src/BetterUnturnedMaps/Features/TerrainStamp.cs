@@ -527,9 +527,14 @@ namespace BetterUnturnedMaps.Features
             File.WriteAllText(Path.ChangeExtension(path, ".json"), JsonConvert.SerializeObject(new { Width = W, Height = H, MinY = minY, MaxY = maxY, MetersPerPixel = TerrainApi.HStep, Note = "16-bit little-endian, top row = +Z" }, Formatting.Indented));
         }
 
-        /// <summary>Build a heights-only stamp from a RAW16 file, resampled to the requested size in meters.</summary>
+        /// <summary>Build a heights-only stamp from a RAW16 or PNG file, resampled to the requested size in meters.</summary>
         public static TerrainStamp FromRaw16(string path, int rawW, int rawH, float minY, float maxY, float sizeX, float sizeZ)
         {
+            if (path.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+            {
+                var picture = HeightImage.Load(path, out rawW, out rawH);
+                return FromHeights(path, picture, rawW, rawH, minY, maxY, sizeX, sizeZ);
+            }
             var bytes = File.ReadAllBytes(path);
             if (rawW <= 1 || rawH <= 1)
             {
@@ -537,10 +542,17 @@ namespace BetterUnturnedMaps.Features
                 rawW = rawH = side;
             }
             if (bytes.Length < rawW * rawH * 2) throw new InvalidDataException($"RAW file is {bytes.Length} bytes, expected {rawW}×{rawH}×2");
+            var values = new float[rawW * rawH];
+            for (int i = 0; i < values.Length; i++) values[i] = (bytes[i * 2] | (bytes[i * 2 + 1] << 8)) / 65535f;
+            return FromHeights(path, values, rawW, rawH, minY, maxY, sizeX, sizeZ);
+        }
+
+        private static TerrainStamp FromHeights(string path, float[] values, int rawW, int rawH, float minY, float maxY, float sizeX, float sizeZ)
+        {
             var s = new TerrainStamp
             {
                 Name = Path.GetFileNameWithoutExtension(path),
-                SourceMap = "RAW import",
+                SourceMap = "Heightmap import",
                 W = Mathf.Max(2, Mathf.RoundToInt(sizeX / TerrainApi.HStep) + 1),
                 H = Mathf.Max(2, Mathf.RoundToInt(sizeZ / TerrainApi.HStep) + 1),
             };
@@ -549,8 +561,7 @@ namespace BetterUnturnedMaps.Features
             {
                 x = Mathf.Clamp(x, 0, rawW - 1);
                 y = Mathf.Clamp(y, 0, rawH - 1);
-                int o = (y * rawW + x) * 2;
-                return (bytes[o] | (bytes[o + 1] << 8)) / 65535f;
+                return values[y * rawW + x];
             }
             for (int z = 0; z < s.H; z++)
                 for (int x = 0; x < s.W; x++)

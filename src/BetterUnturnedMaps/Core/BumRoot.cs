@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using BetterUnturnedMaps.Features;
 using BetterUnturnedMaps.UI;
 using SDG.Unturned;
 using UnityEngine;
@@ -27,10 +28,8 @@ namespace BetterUnturnedMaps.Core
         private void Update()
         {
             Bum.PumpMainThread();
+            Icons.WarmOne();
             Bum.SetEditorReady(Bum.ComputeEditorReady());
-
-            if (Input.GetKeyDown(Settings.Current.ToggleUiKey) && !Gui.TypingInOurField)
-                UiHidden = !UiHidden;
 
             foreach (var f in Bum.Features)
             {
@@ -122,6 +121,7 @@ namespace BetterUnturnedMaps.Core
                         DrawFeatureWindow(f);
                     }
                 }
+                else if (!inEditor && Bum.Get<PlayFeature>()?.PanelVisible == true) DrawFeatureWindow(Bum.Get<PlayFeature>());
                 Gui.DrawToasts();
 
                 string focused = GUI.GetNameOfFocusedControl();
@@ -169,7 +169,7 @@ namespace BetterUnturnedMaps.Core
                 int group = -1;
                 foreach (var f in Bum.Features.OrderBy(x => x.Group))
                 {
-                    if (f.ToolbarLabel == null) continue;
+                    if (f.ToolbarLabel == null || f.About != null) continue;
                     if (!inEditor && !f.AvailableInMenu) continue;
                     if (group >= 0 && f.Group != group)
                     {
@@ -223,6 +223,8 @@ namespace BetterUnturnedMaps.Core
                     f.WindowRect = new Rect(60 + (f.WindowId % 16) * 24, top, f.DefaultWindowSize.x, Mathf.Max(200f, h));
                 }
             }
+            if (f.JustOpened) GUI.BringWindowToFront(f.WindowId);
+            f.JustOpened = false;
             f.WindowRect = GUI.Window(f.WindowId, f.WindowRect, id =>
             {
                 long t = Perf.Begin();

@@ -15,7 +15,7 @@ namespace BetterUnturnedMaps.Features
         public override Vector2 DefaultWindowSize => new Vector2(460, 560);
 
         internal const string Text =
-@"<b>Toolbar</b> at the bottom of the screen: each button opens its own window. Drag the toolbar and windows to move them. F8 hides and shows everything.
+@"<b>Toolbar</b> at the bottom of the screen: each button opens its own window. Drag the toolbar and windows to move them. F8 hides and shows everything. Ctrl+Space searches every command.
 
 <b>Co-op</b>: edit one map together. Open a map, press Start hosting and invite friends from Steam. Nobody forwards ports, and the map downloads for them by itself. New guests can only look at first; switch them to Edit to let them change things. If something looks wrong for a guest, the buttons at the bottom of their window get that part of the map from the host again.
 
@@ -40,6 +40,8 @@ namespace BetterUnturnedMaps.Features
 <b>Backups</b>: timed zip backups of the map, with one-click restore.
 
 <b>Stats</b>: what the map contains, and a finder for duplicates.
+
+<b>Tools</b>: everything else, like foliage collections, replacing objects, roads, random land, playing the map from here, map settings and your own hotkeys.
 
 Start the game without BattlEye: it blocks mods.";
 

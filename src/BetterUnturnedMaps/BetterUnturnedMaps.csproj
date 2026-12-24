@@ -7,7 +7,7 @@
     <AssemblyName>BetterUnturnedMaps</AssemblyName>
     <RootNamespace>BetterUnturnedMaps</RootNamespace>
     <!-- The one place to bump the version: DLL, in-game title, .module file and zip name follow it. -->
-    <Version>1.1.3</Version>
+    <Version>1.2.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS0612;CS0618;CS1591;MSB3277</NoWarn>
@@ -44,6 +44,7 @@
     <Reference Include="UnturnedDat"><HintPath>$(ManagedDir)\UnturnedDat.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="SDG.Glazier.Runtime"><HintPath>$(ManagedDir)\SDG.Glazier.Runtime.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="SDG.NetPak.Runtime"><HintPath>$(ManagedDir)\SDG.NetPak.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Postprocessing.Runtime"><HintPath>$(ManagedDir)\Unity.Postprocessing.Runtime.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="com.rlabrecque.steamworks.net"><HintPath>$(ManagedDir)\com.rlabrecque.steamworks.net.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="System.IO.Compression" />
   </ItemGroup>

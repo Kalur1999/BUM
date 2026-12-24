@@ -116,9 +116,10 @@ namespace BetterUnturnedMaps.Collab.Sync
                 }
             }
             lastSnapshot = Snapshot();
+            RoadHistory.SkipRemote();
         }
 
-        private static bool Equal(byte[] a, byte[] b)
+        internal static bool Equal(byte[] a, byte[] b)
         {
             if (a.Length != b.Length) return false;
             for (int i = 0; i < a.Length; i++) if (a[i] != b[i]) return false;
@@ -200,6 +201,7 @@ namespace BetterUnturnedMaps.Collab.Sync
             var snap = Compression.Inflate(r.Bytes());
             ApplySnapshot(snap);
             lastSnapshot = Snapshot();
+            RoadHistory.SkipRemote();
         }
 
         private static void ApplySnapshot(byte[] snap)
@@ -226,43 +228,50 @@ namespace BetterUnturnedMaps.Collab.Sync
                 int count = br.ReadInt32();
                 var incoming = new List<byte[]>(count);
                 for (int i = 0; i < count; i++) incoming.Add(br.ReadBytes(br.ReadInt32()));
+                SetRoads(incoming, matsChanged);
+            }
+        }
 
-                bool deselected = false;
-                void Deselect()
-                {
-                    if (deselected) return;
-                    deselected = true;
-                    EditorApi.DeselectRoad();
-                }
+        /// <summary>Make the map's roads match this list. Only roads that differ are rebuilt.</summary>
+        internal static void SetRoads(List<byte[]> incoming, bool rebuildAll)
+        {
+            var roads = Roads;
+            int count = incoming.Count;
+            bool deselected = false;
+            void Deselect()
+            {
+                if (deselected) return;
+                deselected = true;
+                EditorApi.DeselectRoad();
+            }
 
-                for (int i = 0; i < Math.Max(count, roads.Count); i++)
+            for (int i = 0; i < Math.Max(count, roads.Count); i++)
+            {
+                if (i >= count)
                 {
-                    if (i >= count)
-                    {
-                        // Extra local roads: remove from the end.
-                        Deselect();
-                        for (int k = roads.Count - 1; k >= count; k--)
-                        {
-                            roads[k].remove();
-                            roads.RemoveAt(k);
-                        }
-                        break;
-                    }
-                    if (i < roads.Count && !matsChanged && Equal(SerializeRoad(roads[i]), incoming[i])) continue;
+                    // Extra local roads: remove from the end.
                     Deselect();
-                    var road = DeserializeRoad(incoming[i], (ushort)i);
-                    if (i < roads.Count)
+                    for (int k = roads.Count - 1; k >= count; k--)
                     {
-                        roads[i].remove();
-                        roads[i] = road;
+                        roads[k].remove();
+                        roads.RemoveAt(k);
                     }
-                    else
-                    {
-                        roads.Add(road);
-                    }
-                    road.updatePoints(); // positions the editor vertex/tangent handles like LevelRoads.bakeRoads
-                    road.buildMesh();
+                    break;
                 }
+                if (i < roads.Count && !rebuildAll && Equal(SerializeRoad(roads[i]), incoming[i])) continue;
+                Deselect();
+                var road = DeserializeRoad(incoming[i], (ushort)i);
+                if (i < roads.Count)
+                {
+                    roads[i].remove();
+                    roads[i] = road;
+                }
+                else
+                {
+                    roads.Add(road);
+                }
+                road.updatePoints(); // positions the editor vertex/tangent handles like LevelRoads.bakeRoads
+                road.buildMesh();
             }
         }
 

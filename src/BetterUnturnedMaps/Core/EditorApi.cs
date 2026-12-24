@@ -219,6 +219,30 @@ namespace BetterUnturnedMaps.Core
             return Vector3.zero;
         }
 
+        private static readonly Dictionary<string, Bounds> localBounds = new Dictionary<string, Bounds>();
+
+        /// <summary>Size of an object in its own space, from its meshes. Worked out once per kind of object.</summary>
+        public static Bounds LocalBounds(Transform t, string key)
+        {
+            if (localBounds.TryGetValue(key, out var all)) return all;
+            bool first = true;
+            foreach (var mf in t.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null) continue;
+                var m = t.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                var b = mf.sharedMesh.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    var corner = m.MultiplyPoint3x4(b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i >> 1 & 1) * 2 - 1, (i >> 2) * 2 - 1)));
+                    if (first) all = new Bounds(corner, Vector3.zero);
+                    else all.Encapsulate(corner);
+                    first = false;
+                }
+            }
+            if (first) all = new Bounds(Vector3.zero, Vector3.one);
+            return localBounds[key] = all;
+        }
+
         // ---- Private vanilla helpers ----------------------------------------------------------
 
         private static readonly System.Reflection.MethodInfo reapplyMaterials = AccessTools.Method(typeof(LevelObject), "ReapplyMaterialOverrides");
@@ -258,9 +282,14 @@ namespace BetterUnturnedMaps.Core
                     if (s.transform != null) EditorObjects.removeSelection(s.transform);
                 sel.Clear();
             }
-            foreach (var t in transforms)
-                if (t != null && !EditorObjects.containsSelection(t))
-                    EditorObjects.addSelection(t);
+            Features.PickPatch.Bypass = true;
+            try
+            {
+                foreach (var t in transforms)
+                    if (t != null && !EditorObjects.containsSelection(t))
+                        EditorObjects.addSelection(t);
+            }
+            finally { Features.PickPatch.Bypass = false; }
         }
 
         public static void SelectDevkit(IEnumerable<GameObject> gos, bool additive)
