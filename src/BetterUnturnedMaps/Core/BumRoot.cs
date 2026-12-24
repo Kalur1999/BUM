@@ -7,6 +7,8 @@ using UnityEngine;
 
 namespace BetterUnturnedMaps.Core
 {
+    using GUI = UnityEngine.GUI; // the windows of the BUM style
+
     /// <summary>Persistent MonoBehaviour that drives all features and draws the IMGUI layer.</summary>
     internal class BumRoot : MonoBehaviour
     {
@@ -92,6 +94,8 @@ namespace BetterUnturnedMaps.Core
             GUI.depth = -100;
             var prevSkin = GUI.skin;
             if (Theme.Skin != null) GUI.skin = Theme.Skin;
+            var prevBack = GUI.backgroundColor;
+            GUI.backgroundColor = Theme.Tint;
             var prevMatrix = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(Gui.Scale, Gui.Scale, 1));
             try
@@ -113,19 +117,26 @@ namespace BetterUnturnedMaps.Core
                         try { f.OnOverlayGUI(); }
                         catch (Exception e) { LogThrottled(f.Id + ".Overlay", e); }
                     }
-                    DrawToolbar(inEditor);
+                    if (!NativeUi.On) DrawToolbar(inEditor);
                     foreach (var f in Bum.Features)
                     {
+                        if (NativeUi.On) break;
                         if (!f.WindowOpen) continue;
                         if (!inEditor && !f.AvailableInMenu) continue;
                         DrawFeatureWindow(f);
                     }
                 }
-                else if (!inEditor && Bum.Get<PlayFeature>()?.PanelVisible == true) DrawFeatureWindow(Bum.Get<PlayFeature>());
+                else if (!NativeUi.On && !inEditor && Bum.Get<PlayFeature>()?.PanelVisible == true) DrawFeatureWindow(Bum.Get<PlayFeature>());
+                if (Event.current.type == EventType.Repaint)
+                {
+                    try { NativeUi.Draw(UiVisible, inEditor, inMenu); }
+                    catch (Exception e) { LogThrottled("NativeUi", e); }
+                }
                 Gui.DrawToasts();
 
                 string focused = GUI.GetNameOfFocusedControl();
                 Gui.TypingInOurField = UiVisible && !string.IsNullOrEmpty(focused) && focused.StartsWith("BUM_") && GUIUtility.keyboardControl != 0;
+                if (NativeUi.On) Gui.TypingInOurField = Glazier.Get()?.ShouldGameProcessKeyDown == false;
                 // Click outside our windows drops keyboard focus so the game gets keys again.
                 if (Event.current.type == EventType.MouseDown && !Gui.MouseOverOurWindows && Gui.TypingInOurField)
                 {
@@ -136,6 +147,7 @@ namespace BetterUnturnedMaps.Core
             finally
             {
                 GUI.matrix = prevMatrix;
+                GUI.backgroundColor = prevBack;
                 GUI.skin = prevSkin;
             }
         }
@@ -185,8 +197,8 @@ namespace BetterUnturnedMaps.Core
                     }
                     if (Event.current.type != EventType.Repaint) continue;
                     var r = GUILayoutUtility.GetLastRect();
-                    Icons.Draw(new Rect(r.center.x - 11, r.y + 8, 22, 22), f.Icon ?? "help", on ? Theme.Accent : Theme.Text);
-                    if (on)
+                    Icons.Draw(new Rect(r.center.x - 11, r.y + 8, 22, 22), f.Icon ?? "help", on ? Theme.ToolbarIconOn : Theme.Text);
+                    if (on && !Theme.IsGame)
                     {
                         var prev = GUI.color;
                         GUI.color = Theme.Accent;

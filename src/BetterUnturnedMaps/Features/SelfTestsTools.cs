@@ -79,6 +79,9 @@ namespace BetterUnturnedMaps.Features
 
             var recipe = new TerrainRecipe { Seed = 5, Shape = TerrainShape.Mountains };
             var a = recipe.Build(80, 60, 4f);
+            Check(UI.Theme.Readable(Color.black, Color.black) == Color.white && UI.Theme.Readable(Color.white, Color.white) == Color.black && UI.Theme.Readable(Color.white, Color.black) == Color.white, "text never disappears into the window colour");
+            NativePanelTest();
+            Check(UI.NativeUi.Homes.Values.SelectMany(x => x).All(id => Bum.Features.Count(f => f.Id == id) == 1), "every button in the game's tabs has a tool");
             Check(a.SequenceEqual(recipe.Build(80, 60, 4f)) && a.Min() == 0f && a.Max() == 1f, "random land repeats for the same seed");
             for (int i = 0; i < a.Length; i++) a[i] *= 200f;
             float Steep(float[] r) => Enumerable.Range(0, r.Length - 1).Where(i => i % 80 != 79).Max(i => Mathf.Abs(r[i + 1] - r[i]));
@@ -487,6 +490,38 @@ namespace BetterUnturnedMaps.Features
         {
             var b = File.ReadAllBytes(Path.Combine(Level.info.path, name));
             return (b[18] << 8 | b[19]) + "x" + (b[22] << 8 | b[23]) + ", " + b.Length / 1024 + " KB";
+        }
+
+        /// <summary>A small page in the game's own controls: does everything get a place, and does nothing overlap?</summary>
+        private static void NativePanelTest()
+        {
+            var window = SDG.Unturned.Glazier.Get()?.Root;
+            if (window == null) return;
+            var panel = new UI.NativePanel(window);
+            Rect wide = default, narrow = default, below = default;
+            Vector2 at = default;
+            void Page()
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Button("a", GUILayout.Width(80));
+                narrow = GUILayoutUtility.GetLastRect();
+                GUILayout.Button("b");
+                wide = GUILayoutUtility.GetLastRect();
+                GUILayout.EndHorizontal();
+                at = GUILayout.BeginScrollView(at, GUILayout.Height(100));
+                GUILayoutUtility.GetRect(10, 5000);
+                GUILayout.EndScrollView();
+                GUILayout.Label("c");
+                below = GUILayoutUtility.GetLastRect();
+            }
+            try
+            {
+                panel.Draw(new Rect(0, 0, 400, 600), Page);
+                Check(narrow.width == 80f && wide.xMin >= narrow.xMax && wide.width > 200f && below.yMin >= wide.yMax + 100f, "the Unturned style lays a page out without overlaps");
+                Check(panel.Bounds.height < 250f, "a tool is only as tall as what is in it");
+                Check(UI.NativePanel.Now == null, "drawing goes back to Unity afterwards");
+            }
+            finally { panel.Remove(window); }
         }
     }
 }

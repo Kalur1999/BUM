@@ -487,7 +487,7 @@ namespace BetterUnturnedMaps.Features
             if (!Placing) return;
             string label = $"PASTING {Clip?.Summary} · yaw {PasteYaw:0}° · LMB place · R rotate · RMB cancel";
             var size = Gui.Pill.CalcSize(new GUIContent(label));
-            GUI.Label(new Rect(Screen.width / Gui.Scale / 2 - size.x / 2, 56, size.x + 8, 18), label, Gui.Pill);
+            GUI.Label(new Rect(Screen.width / Gui.Scale / 2 - size.x / 2, NativeUi.On ? 130 : 56, size.x + 8, 18), label, Gui.Pill);
         }
 
         // ---- Library --------------------------------------------------------------------------------

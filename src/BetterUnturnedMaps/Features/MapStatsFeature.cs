@@ -49,7 +49,7 @@ namespace BetterUnturnedMaps.Features
                 }
                 for (int i = 0; i < counts.Length; i++)
                     if (counts[i] == 0) sb.AppendLine($"      table {i} \"{SpawnApi.TableName(k, i)}\" has no spawns");
-                if (invalid > 0) sb.AppendLine($"      <color=#f88>{invalid} spawns point at a missing table!</color>");
+                if (invalid > 0) sb.AppendLine($"      {UI.Theme.Tag(UI.Theme.Danger)}{invalid} spawns point at a missing table!</color>");
             }
             sb.AppendLine($"<b>Landscape tiles:</b> {TerrainApi.Tiles?.Count ?? 0} · <b>Roads:</b> {Collab.Sync.RoadSync.Roads?.Count ?? 0}");
             return sb.ToString();

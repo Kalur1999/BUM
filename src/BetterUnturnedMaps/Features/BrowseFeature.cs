@@ -150,7 +150,7 @@ namespace BetterUnturnedMaps.Features
         public override void DrawWindow()
         {
             // Lists may only change between frames, or the layout and drawing passes disagree.
-            if (Event.current.type == EventType.Layout) Refresh();
+            if (Gui.NewFrame) Refresh();
             int newTab = Gui.Segment(tab, Tabs);
             GUILayout.BeginHorizontal();
             string newQuery = Gui.TextField("browse_search", query);
@@ -238,7 +238,7 @@ namespace BetterUnturnedMaps.Features
                 GUILayout.Label(L.F("{0} items. Click one to pick it.", shown.Count), Gui.Small);
                 return;
             }
-            GUILayout.Label("<b>" + NameOf(Selected) + "</b>  <color=#ADB3A2>" + (AssetScanner.OriginOf(Selected)?.name ?? "") + "</color>", Gui.RichLabel);
+            GUILayout.Label("<b>" + NameOf(Selected) + "</b>  " + Theme.Tag(Theme.TextMuted) + (AssetScanner.OriginOf(Selected)?.name ?? "") + "</color>", Gui.RichLabel);
             bool foliage = Selected is FoliageInfoAsset;
             GUILayout.Label(foliage ? L.T("On the foliage brush. Hold the left mouse button on the ground to paint.")
                 : L.F("Press {0} in the world to place it at the cursor.", ControlsSettings.tool_2), Gui.Small);

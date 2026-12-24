@@ -37,6 +37,8 @@ namespace BetterUnturnedMaps.Core
         public int PlayerLimit;                         // people in a session including the host, 0 = no limit
         public bool GuestsCanEdit;                      // what new guests may do: false = only look
         public string Language = "en";                  // "en" or "ru"
+        public bool PanelRight; // Unturned style: tools on the right instead of the left
+        public string Style = "unturned";               // "unturned" (the game's look) or "bum"
         public List<string> Favourites = new List<string>(); // asset GUIDs starred in Browse
         public bool ShowSpawnLabels = false;
         public string MenuPrefab = "";                  // prefab shown in the main menu, "" = none

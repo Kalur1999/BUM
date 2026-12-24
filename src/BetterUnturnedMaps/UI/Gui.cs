@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using BetterUnturnedMaps.Core;
+using SDG.Unturned;
 using UnityEngine;
 
 namespace BetterUnturnedMaps.UI
@@ -42,11 +43,51 @@ namespace BetterUnturnedMaps.UI
         /// <summary>True while one of our text fields has keyboard focus.</summary>
         public static bool TypingInOurField;
 
+        private static Theme.GameLook? built;
+
+        /// <summary>The game's skin and the player's colours, or null for our own style.</summary>
+        private static Theme.GameLook? GameLook()
+        {
+            if (Settings.Current.Style != "unturned") return null;
+            var skin = OptionsSettings.proUI ? darkSkin : lightSkin;
+            if (skin == null)
+            {
+                skin = Resources.Load<GUISkin>("UI/Glazier_IMGUI/" + (OptionsSettings.proUI ? "DarkTheme" : "LightTheme"));
+                if (OptionsSettings.proUI) darkSkin = skin; else lightSkin = skin;
+                if (skin == null)
+                {
+                    Log.Warn("The game's interface skin is missing, using the BUM style.");
+                    Settings.Current.Style = "bum";
+                    return null;
+                }
+            }
+            return new Theme.GameLook
+            {
+                Skin = skin,
+                Dark = OptionsSettings.proUI,
+                Back = OptionsSettings.backgroundColor,
+                Fore = OptionsSettings.foregroundColor,
+                Font = OptionsSettings.fontColor,
+            };
+        }
+
+        private static GUISkin darkSkin, lightSkin;
+
+        private static bool SameLook(Theme.GameLook? a, Theme.GameLook? b)
+        {
+            if (a == null || b == null) return a == null && b == null;
+            return a.Value.Skin == b.Value.Skin && a.Value.Back == b.Value.Back && a.Value.Fore == b.Value.Fore && a.Value.Font == b.Value.Font;
+        }
+
         /// <summary>Build the theme (fonts, textures, GUISkin) and map our shared style names onto it.</summary>
         public static void EnsureStyles()
         {
-            if (Theme.Ready && WindowStyle != null) return;
-            Theme.Build();
+            var look = GameLook();
+            if (Theme.Ready && WindowStyle != null && SameLook(look, built)) return;
+            Theme.Reset();
+            Theme.Build(look);
+            built = look;
+            Thumbnails.Clear(); // their background is the tile colour
             WindowStyle = Theme.Window;
             Header = Theme.Header;
             Small = Theme.Small;
@@ -64,7 +105,7 @@ namespace BetterUnturnedMaps.UI
         }
 
         /// <summary>Primary (accent) button.</summary>
-        public static bool PrimaryButton(string label, params GUILayoutOption[] opts) => GUILayout.Button(label, SelectedButton, opts);
+        public static bool PrimaryButton(string label, params GUILayoutOption[] opts) => GUILayout.Button(label, NativePanel.Now != null ? GUI.skin.button : SelectedButton, opts);
 
         /// <summary>Button that turns red on hover, for destructive actions.</summary>
         public static bool DangerButton(string label, params GUILayoutOption[] opts)
@@ -135,10 +176,24 @@ namespace BetterUnturnedMaps.UI
             return value;
         }
 
+        /// <summary>Enter was pressed in this field. Ask before drawing the field.</summary>
+        public static bool Enter(string id)
+        {
+            if (NativePanel.Now != null) return NativePanel.Now.TakeSubmitted("BUM_" + id);
+            var e = Event.current;
+            if (e.type != EventType.KeyDown || (e.keyCode != KeyCode.Return && e.keyCode != KeyCode.KeypadEnter) || GUI.GetNameOfFocusedControl() != "BUM_" + id) return false;
+            e.Use();
+            return true;
+        }
+
+        /// <summary>True once per frame, before anything is drawn. Lists may only change then.</summary>
+        public static bool NewFrame => NativePanel.Now != null || Event.current.type == EventType.Layout;
+
         /// <summary>Joined buttons where one is on. Returns the chosen index.</summary>
         public static int Segment(int selected, string[] labels, float width = 0)
         {
-            GUILayout.BeginHorizontal(GUILayout.ExpandWidth(false));
+            if (NativePanel.Now != null) width = 0; // the row fills the panel
+            GUILayout.BeginHorizontal(GUILayout.ExpandWidth(NativePanel.Now != null));
             for (int i = 0; i < labels.Length; i++)
             {
                 var style = i == selected ? Theme.SegmentOn : Theme.Segment;
@@ -153,17 +208,16 @@ namespace BetterUnturnedMaps.UI
         {
             string key = "BUM_" + id;
             bool focused = GUI.GetNameOfFocusedControl() == key;
-            var e = Event.current;
-            bool enter = focused && e.type == EventType.KeyDown && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter);
+            bool enter = Enter(id);
             string shown = value.ToString("0.###", CultureInfo.InvariantCulture);
             bool editing = numericBuffers.TryGetValue(key, out var buf);
             if (!editing) buf = shown;
             GUI.SetNextControlName(key);
             string text = GUILayout.TextField(buf, opts);
             if (text != buf) { numericBuffers[key] = text; return false; }
-            if (!editing || (focused && !enter) || (!enter && e.type != EventType.Repaint)) return false;
+            if (!editing || (focused && !enter) || (!enter && Event.current.type != EventType.Repaint)) return false;
             numericBuffers.Remove(key);
-            if (enter) { GUIUtility.keyboardControl = 0; e.Use(); }
+            if (enter) GUIUtility.keyboardControl = 0;
             if (buf == shown || !float.TryParse(buf.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var v) || float.IsInfinity(v) || float.IsNaN(v)) return false;
             value = v;
             return true;
@@ -211,6 +265,13 @@ namespace BetterUnturnedMaps.UI
         {
             float now = Time.realtimeSinceStartup;
             toasts.RemoveAll(t => t.Until < now);
+            if (NativeUi.On)
+            {
+                if (Event.current.type != EventType.Repaint) return;
+                for (int i = 0; i < toasts.Count; i++) NativeUi.Toast(i, toasts[toasts.Count - 1 - i].Text, toasts[toasts.Count - 1 - i].Color);
+                NativeUi.HideToasts(toasts.Count);
+                return;
+            }
             float y = Screen.height / Scale - 90;
             for (int i = toasts.Count - 1; i >= 0; i--)
             {

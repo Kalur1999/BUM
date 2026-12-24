@@ -87,7 +87,6 @@ namespace BetterUnturnedMaps.Features
         {
             filter = Gui.TextField("hk_filter", filter);
             Gui.Hint("Click a key to change it, then press the new one. Esc cancels, Backspace clears it.");
-            Listen();
             foreach (var c in Hotkeys.All)
             {
                 string name = c.Name();
@@ -108,6 +107,8 @@ namespace BetterUnturnedMaps.Features
                 Hotkeys.Refresh();
             }
         }
+
+        public override void OnOverlayGUI() => Listen();
 
         private void Listen()
         {
@@ -142,7 +143,7 @@ namespace BetterUnturnedMaps.Features
         private string query = "";
         private readonly List<Entry> found = new List<Entry>();
         private int at;
-        private bool focus;
+        private bool focus, entered;
 
         public void Toggle()
         {
@@ -191,19 +192,23 @@ namespace BetterUnturnedMaps.Features
             }
         }
 
-        public override void DrawWindow()
+        // The keys come before the window, so the text field does not swallow them.
+        public override void OnOverlayGUI()
         {
             var e = Event.current;
-            bool run = false;
-            if (e.type == EventType.KeyDown)
-            {
-                if (e.keyCode == KeyCode.Escape) { e.Use(); Close(); return; }
-                if (e.keyCode == KeyCode.DownArrow) { at++; e.Use(); }
-                if (e.keyCode == KeyCode.UpArrow) { at--; e.Use(); }
-                if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { run = true; e.Use(); }
-            }
+            if (!WindowOpen || e.type != EventType.KeyDown) return;
+            if (e.keyCode == KeyCode.Escape) { e.Use(); Close(); }
+            else if (e.keyCode == KeyCode.DownArrow) { at++; e.Use(); }
+            else if (e.keyCode == KeyCode.UpArrow) { at--; e.Use(); }
+            else if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { entered = true; e.Use(); }
+        }
+
+        public override void DrawWindow()
+        {
+            bool run = entered;
+            entered = false;
             string now = Gui.TextField("palette", query);
-            if (focus && e.type == EventType.Repaint)
+            if (focus && Event.current.type == EventType.Repaint)
             {
                 GUI.FocusControl("BUM_palette");
                 focus = false;

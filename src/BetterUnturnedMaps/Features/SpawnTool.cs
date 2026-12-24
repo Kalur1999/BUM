@@ -530,7 +530,7 @@ namespace BetterUnturnedMaps.Features
 
         public override void DrawWindow()
         {
-            if (Event.current.type == EventType.Layout) RefreshCounts();
+            if (Gui.NewFrame) RefreshCounts();
             if (Gui.ToggleButton(Active, L.T(Active ? "■ Select mode ON (click to stop)" : "▶ Start select mode")))
             {
                 Active = !Active;
@@ -736,7 +736,7 @@ namespace BetterUnturnedMaps.Features
             {
                 string label = "SPAWN SELECT · " + (AllKinds ? "all kinds" : Kind.ToString()) + " · " + Selection.Count + " selected" + (grabMode ? " · MOVING (LMB place, RMB cancel)" : "");
                 var size = Gui.Pill.CalcSize(new GUIContent(label));
-                GUI.Label(new Rect(Screen.width / Gui.Scale / 2 - size.x / 2, 34, size.x + 8, 18), label, Gui.Pill);
+                GUI.Label(new Rect(Screen.width / Gui.Scale / 2 - size.x / 2, NativeUi.On ? 130 : 34, size.x + 8, 18), label, Gui.Pill);
             }
             if (Settings.Current.ShowSpawnLabels && Selection.Count > 0 && Selection.Count < 200)
             {

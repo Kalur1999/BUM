@@ -68,7 +68,7 @@ namespace BetterUnturnedMaps.Features
 
         private void DrawPreview()
         {
-            if (Event.current.type == EventType.Layout)
+            if (Gui.NewFrame)
             {
                 string now = Recipe.Shape + "|" + Recipe.Seed + "|" + Recipe.Size + "|" + Recipe.Detail + "|" + area;
                 if (now != previewOf)

@@ -57,14 +57,13 @@ namespace BetterUnturnedMaps.Features
             }
             GUILayout.EndScrollView();
             GUILayout.BeginHorizontal();
-            bool enter = Event.current.type == EventType.KeyDown && (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter)
-                         && GUI.GetNameOfFocusedControl() == "BUM_chat";
+            bool enter = Gui.Enter("chat");
             chatInput = Gui.TextField("chat", chatInput);
             if ((GUILayout.Button(L.T("Send"), GUILayout.Width(50)) || enter) && chatInput.Trim().Length > 0)
             {
                 s.SendChat(chatInput.Trim());
                 chatInput = "";
-                if (enter) Event.current.Use();
+                if (enter) GUI.FocusControl("BUM_chat"); // keep typing
             }
             GUILayout.EndHorizontal();
         }

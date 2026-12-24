@@ -173,7 +173,6 @@ namespace BetterUnturnedMaps.Core
             camera.enabled = false;
             camera.cullingMask = 1 << Layer;
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = UI.Theme.FieldBg; // same as the tile, so soft edges stay clean
             camera.fieldOfView = 30f;
             camera.renderingPath = RenderingPath.Forward;
             camera.allowHDR = false;
@@ -196,6 +195,7 @@ namespace BetterUnturnedMaps.Core
             thumb.Size = bounds.size;
             float radius = Mathf.Max(bounds.extents.magnitude, 0.01f);
             EnsureCamera();
+            camera.backgroundColor = UI.Theme.FieldBg; // same as the tile, so soft edges stay clean
             // Meshes queued for a camera stay queued until the frame ends, so every picture gets its own spot.
             var offset = Stage + Vector3.right * (slot++ * 4000f) - bounds.center;
             foreach (var p in parts)

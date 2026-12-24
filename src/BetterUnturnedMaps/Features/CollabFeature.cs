@@ -194,7 +194,7 @@ namespace BetterUnturnedMaps.Features
                     foreach (var f in friendSessions)
                     {
                         GUILayout.BeginHorizontal(Gui.BoxStyle);
-                        GUILayout.Label("<b>" + Gui.Plain(f.Name) + "</b>  <color=#9aa>" + Gui.Plain(f.Map) + ", " + L.F("{0} people", f.People) + (f.Locked ? L.T(", password") : "") + "</color>", Gui.RichLabel);
+                        GUILayout.Label("<b>" + Gui.Plain(f.Name) + "</b>  " + Theme.Tag(Theme.TextMuted) + Gui.Plain(f.Map) + ", " + L.F("{0} people", f.People) + (f.Locked ? L.T(", password") : "") + "</color>", Gui.RichLabel);
                         GUILayout.FlexibleSpace();
                         if (GUILayout.Button(L.T("Join"), GUILayout.Width(60))) s.JoinSteam(f.Id, Settings.Current.SessionPassword);
                         GUILayout.EndHorizontal();
@@ -328,7 +328,7 @@ namespace BetterUnturnedMaps.Features
         {
             GUILayout.BeginHorizontal(Gui.BoxStyle);
             GUILayout.BeginVertical();
-            GUILayout.Label("<b>" + Gui.Plain(p.Name) + "</b>" + (p.IsSelf ? " (" + L.T("you") + ")" : "") + (p.Id == 1 ? " <color=#ADB3A2>" + L.T("host") + "</color>" : ""), Gui.RichLabel);
+            GUILayout.Label("<b>" + Gui.Plain(p.Name) + "</b>" + (p.IsSelf ? " (" + L.T("you") + ")" : "") + (p.Id == 1 ? " " + Theme.Tag(Theme.TextMuted) + L.T("host") + "</color>" : ""), Gui.RichLabel);
             GUILayout.Label(p.State != PeerState.Ready ? L.T(p.TransferText ?? "Joining") : ActivityOf(p), Gui.Small);
             GUILayout.EndVertical();
             GUILayout.FlexibleSpace();
@@ -423,6 +423,18 @@ namespace BetterUnturnedMaps.Features
             }
         }
 
+        /// <summary>What session we are in, or null.</summary>
+        public string Status
+        {
+            get
+            {
+                var s = S;
+                if (!s.IsLive) return null;
+                return s.IsHost ? L.F("Hosting {0}, guests: {1}", s.HostMapName, s.Peers.Count - 1)
+                    : CollabSession.ViewOnly ? L.F("Looking around {0}, {1} people", s.HostMapName, s.Peers.Count) : L.F("Editing {0}, {1} people", s.HostMapName, s.Peers.Count);
+            }
+        }
+
         public override void OnOverlayGUI()
         {
             var s = S;
@@ -434,8 +446,8 @@ namespace BetterUnturnedMaps.Features
                     float dist = Vector3.Distance(EditorApi.CameraPosition, p.CamPos);
                     Gui.WorldLabel(p.CamPos + Vector3.up * 1.2f, "<b>" + Gui.Plain(p.Name) + "</b>  <size=11>" + ActivityOf(p) + $", {dist:0} m</size>", p.Color, 6000f);
                 }
-            var badge = new GUIContent(s.IsHost ? L.F("Hosting {0}, guests: {1}", s.HostMapName, s.Peers.Count - 1)
-                : CollabSession.ViewOnly ? L.F("Looking around {0}, {1} people", s.HostMapName, s.Peers.Count) : L.F("Editing {0}, {1} people", s.HostMapName, s.Peers.Count));
+            if (NativeUi.On) return; // shown on the BUM tab
+            var badge = new GUIContent(Status);
             var size = Theme.PillMuted.CalcSize(badge);
             var r = new Rect(Screen.width / Gui.Scale - size.x - 26, 6, size.x + 18, size.y + 4);
             GUI.Label(r, badge, Theme.PillMuted);

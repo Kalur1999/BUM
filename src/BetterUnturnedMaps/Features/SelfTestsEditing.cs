@@ -85,6 +85,8 @@ namespace BetterUnturnedMaps.Features
             Check(Gui.Plain("<size=99>hi") == "‹size=99›hi", "formatting tags in names and chat are harmless");
         }
 
+        private static (bool dark, Color back, Color fore, Color font)? keptColors;
+
         private static bool TryEditingCommand(string c, string[] parts, string rest, DevCommandsFeature dev)
         {
             float N(int i) => float.Parse(parts[i], CultureInfo.InvariantCulture);
@@ -112,6 +114,49 @@ namespace BetterUnturnedMaps.Features
                     return true;
                 case "limit":
                     Settings.Current.PlayerLimit = (int)N(1);
+                    return true;
+                case "press": // click where this text is on screen, whatever control lies there gets the click
+                    var events = UnityEngine.EventSystems.EventSystem.current;
+                    foreach (var t in UnityEngine.Object.FindObjectsOfType<UnityEngine.UI.Graphic>())
+                    {
+                        if (HarmonyLib.AccessTools.Property(t.GetType(), "text")?.GetValue(t) as string != rest) continue;
+                        var corners = new Vector3[4];
+                        t.rectTransform.GetWorldCorners(corners);
+                        var pointer = new UnityEngine.EventSystems.PointerEventData(events) { position = (corners[0] + corners[2]) / 2f, button = UnityEngine.EventSystems.PointerEventData.InputButton.Left };
+                        var hits = new List<UnityEngine.EventSystems.RaycastResult>();
+                        events.RaycastAll(pointer, hits);
+                        var hit = hits.Count == 0 ? null : UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, pointer, UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
+                        if (hit == null) continue;
+                        dev.Out("press " + rest + ": " + hit.name);
+                        return true;
+                    }
+                    dev.Out("press " + rest + ": NOT FOUND");
+                    return true;
+                case "type": // type <field number> <text>: into a real text field, then Enter
+                    var fieldType = System.Type.GetType("TMPro.TMP_InputField, Unity.TextMeshPro");
+                    var fields = UnityEngine.Object.FindObjectsOfType(fieldType).Cast<MonoBehaviour>().OrderBy(x => -x.transform.position.y).ToList();
+                    var target = fields[int.Parse(parts[1])];
+                    HarmonyLib.AccessTools.Property(fieldType, "text").SetValue(target, rest.Substring(parts[1].Length).Trim());
+                    ((UnityEngine.Events.UnityEvent<string>)HarmonyLib.AccessTools.Property(fieldType, "onSubmit").GetValue(target)).Invoke("");
+                    dev.Out("type into " + parts[1] + " of " + fields.Count);
+                    return true;
+                case "roadhash": // one line per road, to compare two games
+                    foreach (var road in Collab.Sync.RoadSync.Roads)
+                        dev.Out("ROAD " + road.joints.Count + " " + road.isLoop + " " + road.material + " " + System.BitConverter.ToString(System.Security.Cryptography.MD5.Create().ComputeHash(Collab.Sync.RoadSync.SerializeRoad(road))).Substring(0, 11) + " " + string.Join(" ", road.joints.Select(j => j.vertex.ToString("R") + j.getTangent(0).ToString("R") + j.getTangent(1).ToString("R") + j.mode + j.offset + j.ignoreTerrain)));
+                    return true;
+                case "row": UI.NativeUi.OpenRow(parts[1] == "on"); return true;
+                case "style": // style unturned|bum
+                    Settings.Current.Style = rest;
+                    return true;
+                case "uicolors": // uicolors keep|grey|light: the game's interface colours, until "uicolors keep"
+                    if (keptColors == null) keptColors = (OptionsSettings.proUI, OptionsSettings.backgroundColor, OptionsSettings.foregroundColor, OptionsSettings.fontColor);
+                    var kept = keptColors.Value;
+                    var grey = new Color(0.9f, 0.9f, 0.9f);
+                    bool keep = rest == "keep";
+                    OptionsSettings.proUI = keep ? kept.dark : rest != "light";
+                    OptionsSettings.backgroundColor = keep ? kept.back : grey;
+                    OptionsSettings.foregroundColor = keep ? kept.fore : grey;
+                    OptionsSettings.fontColor = keep ? kept.font : grey;
                     return true;
                 case "lang":
                     Settings.Current.Language = rest;

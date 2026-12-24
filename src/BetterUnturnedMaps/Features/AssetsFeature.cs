@@ -215,13 +215,13 @@ namespace BetterUnturnedMaps.Features
         {
             switch (WorkshopApi.GetStatus(id))
             {
-                case WorkshopApi.Status.Loaded: return "<color=#5bd68a>" + L.T("loaded") + "</color>";
-                case WorkshopApi.Status.Installed: return "<color=#ffc24d>" + L.T("installed, loading…") + "</color>";
+                case WorkshopApi.Status.Loaded: return Theme.Tag(Theme.Success) + L.T("loaded") + "</color>";
+                case WorkshopApi.Status.Installed: return Theme.Tag(Theme.Warning) + L.T("installed, loading…") + "</color>";
                 case WorkshopApi.Status.Downloading:
                     float p = WorkshopApi.Progress(id);
-                    return "<color=#4da3ff>" + L.T("downloading") + (p >= 0 ? $" {p * 100:0}%" : "") + "</color>";
-                case WorkshopApi.Status.Queued: return "<color=#4da3ff>" + L.T("queued") + "</color>";
-                case WorkshopApi.Status.NotSubscribed: return "<color=#ff6b6b>" + L.T("not subscribed") + "</color>";
+                    return Theme.Tag(Theme.AxisZ) + L.T("downloading") + (p >= 0 ? $" {p * 100:0}%" : "") + "</color>";
+                case WorkshopApi.Status.Queued: return Theme.Tag(Theme.AxisZ) + L.T("queued") + "</color>";
+                case WorkshopApi.Status.NotSubscribed: return Theme.Tag(Theme.Danger) + L.T("not subscribed") + "</color>";
                 default: return "?";
             }
         }

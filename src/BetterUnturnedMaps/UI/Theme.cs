@@ -8,27 +8,114 @@ namespace BetterUnturnedMaps.UI
     /// </summary>
     public static class Theme
     {
+        /// <summary>What the Unturned style takes from the game: its own skin and the player's interface colours.</summary>
+        public struct GameLook
+        {
+            public GUISkin Skin;
+            public bool Dark;
+            public Color Back, Fore, Font;
+        }
+
         // ---- Palette ----------------------------------------------------------------------------------
-        public static readonly Color Bg = Hex("191B17");
-        public static readonly Color TitleBg = Hex("21241E");
-        public static readonly Color Surface = Hex("2C3028");
-        public static readonly Color SurfaceHover = Hex("3A4034");
-        public static readonly Color SurfaceActive = Hex("454C3E");
-        public static readonly Color CardBg = Hex("21241E", 0.85f);
-        public static readonly Color Border = Hex("383D32");
-        public static readonly Color BorderStrong = Hex("4A5143");
-        public static readonly Color FieldBg = Hex("10120E");
-        public static readonly Color Text = Hex("F1F3EA");
-        public static readonly Color TextMuted = Hex("ADB3A2");
-        public static readonly Color TextDim = Hex("8A917F");
-        public static readonly Color Accent = Hex("B8EF0B");
-        public static readonly Color AccentHover = Hex("D0FB35");
-        public static readonly Color AccentDim = Hex("8DB80A");
-        public static readonly Color Ink = Hex("161C02");          // text on the accent colour
-        public static readonly Color AxisX = Hex("F08D80"), AxisY = Hex("A3D977"), AxisZ = Hex("86B8F2");
-        public static readonly Color Danger = Hex("EF7A68");
-        public static readonly Color Success = Hex("7FD85A");
-        public static readonly Color Warning = Hex("FFC24D");
+        public static Color Bg, TitleBg, Surface, SurfaceHover, SurfaceActive, CardBg, Border, BorderStrong, FieldBg,
+            Text, TextStrong, TextMuted, TextDim, Accent, AccentHover, AccentDim, Ink, AxisX, AxisY, AxisZ, Danger, Success, Warning;
+
+        /// <summary>Multiplies every box and button, like the game does with the player's background colour.</summary>
+        public static Color Tint = Color.white;
+
+        /// <summary>Icon colour on a toolbar button that is on.</summary>
+        public static Color ToolbarIconOn;
+
+        /// <summary>True while the Unturned style is in use.</summary>
+        public static bool IsGame { get; private set; }
+
+        private static void BumPalette()
+        {
+            Bg = Hex("191B17");
+            TitleBg = Hex("21241E");
+            Surface = Hex("2C3028");
+            SurfaceHover = Hex("3A4034");
+            SurfaceActive = Hex("454C3E");
+            CardBg = Hex("21241E", 0.85f);
+            Border = Hex("383D32");
+            BorderStrong = Hex("4A5143");
+            FieldBg = Hex("10120E");
+            Text = Hex("F1F3EA");
+            TextStrong = Color.white;
+            TextMuted = Hex("ADB3A2");
+            TextDim = Hex("8A917F");
+            Accent = Hex("B8EF0B");
+            AccentHover = Hex("D0FB35");
+            AccentDim = Hex("8DB80A");
+            Ink = Hex("161C02"); // text on the accent colour
+            StatusColors(true);
+            Tint = Color.white;
+            ToolbarIconOn = Accent;
+        }
+
+        private static void GamePalette(GameLook look)
+        {
+            var strong = look.Dark ? Color.white : Color.black;
+            Bg = look.Dark ? Hex("363636") : Hex("B4B4B4");
+            var shown = Opaque(Bg * look.Back);
+            FieldBg = Color.Lerp(shown, look.Dark ? Color.black : Opaque(look.Back), 0.5f); // the game's boxes are half see-through
+            Tint = Opaque(look.Back);
+            Text = Readable(Opaque(look.Font), shown);
+            TextStrong = strong;
+            TextMuted = Contrast(Color.Lerp(Text, shown, 0.22f), shown) < 4.5f ? Text : Color.Lerp(Text, shown, 0.22f);
+            TextDim = Contrast(Color.Lerp(Text, shown, 0.4f), shown) < 3f ? Text : Color.Lerp(Text, shown, 0.4f);
+            Accent = Readable(Opaque(look.Fore), shown);
+            AccentHover = Color.Lerp(Accent, strong, 0.4f);
+            AccentDim = Color.Lerp(Accent, shown, 0.3f);
+            Ink = Luminance(Accent) > 0.18f ? Color.black : Color.white;
+            TitleBg = CardBg = new Color(0f, 0f, 0f, look.Dark ? 0.25f : 0.1f);
+            Surface = Color.Lerp(Bg, strong, 0.08f);
+            SurfaceHover = Color.Lerp(Bg, strong, 0.16f);
+            SurfaceActive = Color.Lerp(Bg, strong, 0.3f);
+            Border = Color.Lerp(shown, strong, 0.14f);
+            BorderStrong = Color.Lerp(Bg, strong, 0.3f);
+            StatusColors(look.Dark);
+            ToolbarIconOn = PressedInk(shown);
+        }
+
+        private static void StatusColors(bool dark)
+        {
+            AxisX = Hex(dark ? "F08D80" : "8E1F12");
+            AxisY = Hex(dark ? "A3D977" : "2B5A0C");
+            AxisZ = Hex(dark ? "86B8F2" : "123F7A");
+            Danger = Hex(dark ? "EF7A68" : "8E1F12");
+            Success = Hex(dark ? "7FD85A" : "2B5A0C");
+            Warning = Hex(dark ? "FFC24D" : "6B4500");
+        }
+
+        private static Color Opaque(Color c) => new Color(c.r, c.g, c.b, 1f);
+
+        private static float Luminance(Color c)
+        {
+            var l = c.linear;
+            return 0.2126f * l.r + 0.7152f * l.g + 0.0722f * l.b;
+        }
+
+        private static float Contrast(Color a, Color b)
+        {
+            float x = Luminance(a), y = Luminance(b);
+            return (Mathf.Max(x, y) + 0.05f) / (Mathf.Min(x, y) + 0.05f);
+        }
+
+        /// <summary>The colour itself, or black or white when it can't be read on that background.</summary>
+        internal static Color Readable(Color c, Color background)
+        {
+            if (Contrast(c, background) >= 3f) return c;
+            return Luminance(background) > 0.18f ? Color.black : Color.white;
+        }
+
+        /// <summary>Text colour for the game's pressed button: white on dark themes, black on light ones, half see-through.</summary>
+        private static Color PressedInk(Color shown) => Luminance(Color.Lerp(shown, IsDark ? Tint : Color.black, 0.5f)) > 0.18f ? Color.black : Color.white;
+
+        /// <summary>Opening rich text tag for a colour.</summary>
+        public static string Tag(Color c) => "<color=#" + ColorUtility.ToHtmlStringRGB(c) + ">";
+
+        private static bool IsDark = true;
 
         public const int Radius = 4;
         public const float TitleHeight = 38f;
@@ -43,8 +130,18 @@ namespace BetterUnturnedMaps.UI
         public static Texture2D White, Line, Dot, Grip, Clear;
 
         private static bool built;
+        private static readonly System.Collections.Generic.List<Object> owned = new System.Collections.Generic.List<Object>();
 
         public static bool Ready => built && White != null && Skin != null;
+
+        /// <summary>Throw the current look away, so the next Build() makes a new one.</summary>
+        public static void Reset()
+        {
+            foreach (var o in owned) if (o != null) Object.Destroy(o);
+            owned.Clear();
+            Skin = null;
+            built = false;
+        }
 
         public static Color Hex(string hex, float alpha = 1f)
         {
@@ -57,12 +154,14 @@ namespace BetterUnturnedMaps.UI
 
         private static Texture2D NewTex(int w, int h)
         {
-            return new Texture2D(w, h, TextureFormat.RGBA32, false)
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false)
             {
                 hideFlags = HideFlags.HideAndDontSave,
                 wrapMode = TextureWrapMode.Clamp,
                 filterMode = FilterMode.Bilinear,
             };
+            owned.Add(t);
+            return t;
         }
 
         private static Texture2D Solid(Color c)
@@ -158,6 +257,32 @@ namespace BetterUnturnedMaps.UI
             return t;
         }
 
+        /// <summary>The game's 40x40 checkbox picture cut to its middle, with the empty columns our toggles need.</summary>
+        private static Texture2D GameCheck(Texture2D source)
+        {
+            const int s = 18, w = 24, h = 22;
+            var rt = RenderTexture.GetTemporary(s, s, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            var before = RenderTexture.active;
+            bool srgb = GL.sRGBWrite; // off inside OnGUI, which would make the picture too dark
+            var t = NewTex(w, h);
+            t.SetPixels32(new Color32[w * h]);
+            try
+            {
+                GL.sRGBWrite = true;
+                Graphics.Blit(source, rt, new Vector2(0.8f, 0.8f), new Vector2(0.18f, 0.13f));
+                RenderTexture.active = rt;
+                t.ReadPixels(new Rect(0, 0, s, s), 0, h - s);
+            }
+            finally
+            {
+                GL.sRGBWrite = srgb;
+                RenderTexture.active = before;
+                RenderTexture.ReleaseTemporary(rt);
+            }
+            t.Apply();
+            return t;
+        }
+
         private static Texture2D GripTex()
         {
             const int s = 12;
@@ -212,13 +337,18 @@ namespace BetterUnturnedMaps.UI
 
         // ---- Build ------------------------------------------------------------------------------------
 
-        /// <summary>Create textures and styles. Must be called from OnGUI (needs GUI.skin).</summary>
-        public static void Build()
+        /// <summary>Create textures and styles. Must be called from OnGUI (needs GUI.skin). No look = our own style.</summary>
+        public static void Build(GameLook? look = null)
         {
             if (Ready) return;
             built = true;
+            IsGame = look != null;
+            IsDark = look?.Dark ?? true;
+            if (look != null) GamePalette(look.Value);
+            else BumPalette();
 
-            try
+            if (IsGame) Font = look.Value.Skin.font;
+            else try
             {
                 Font = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Segoe UI Symbol", "Arial" }, BaseFontSize);
             }
@@ -233,7 +363,7 @@ namespace BetterUnturnedMaps.UI
             Dot = RoundRect(8, 8, 4f, Color.white, Color.clear, 0f);
             Grip = GripTex();
 
-            int r = Radius;
+            int r = IsGame ? 7 : Radius;
             int sz = r * 2 + 4;
             var panel = RoundRect(sz + 4, sz + 4, r + 2, Bg, BorderStrong);
             var panelFocused = RoundRect(sz + 4, sz + 4, r + 2, Bg, BorderStrong);
@@ -254,14 +384,14 @@ namespace BetterUnturnedMaps.UI
             var flatOn = RoundRect(sz, sz, r, Surface, Color.clear, 0f);
             var closeHover = RoundRect(sz, sz, r, Hex("B5402F"), Color.clear, 0f);
             var pill = RoundRect(20, 20, 10f, Accent, Color.clear, 0f);
-            var pillMuted = RoundRect(20, 20, 10f, Hex("10120E", 0.88f), BorderStrong);
+            var pillMuted = RoundRect(20, 20, 10f, new Color(FieldBg.r, FieldBg.g, FieldBg.b, 0.88f), BorderStrong);
             var toast = RoundRect(sz + 4, sz + 4, r + 2, Bg, BorderStrong);
             var kbd = RoundRect(12, 12, 3f, Surface, BorderStrong);
             var sliderTrack = RoundRect(16, 14, 2f, SurfaceActive, Color.clear, 0f, boxW: 14, boxH: 4);
             var thumb = RoundRect(14, 14, 7f, Accent, AccentHover, 1.5f);
             var thumbHover = RoundRect(14, 14, 7f, AccentHover, Color.white, 1.5f);
             var scrollThumb = RoundRect(10, 16, 3f, SurfaceActive, Color.clear, 0f, boxW: 6, boxH: 16);
-            var scrollThumbHover = RoundRect(10, 16, 3f, Hex("5C6452"), Color.clear, 0f, boxW: 6, boxH: 16);
+            var scrollThumbHover = RoundRect(10, 16, 3f, Color.Lerp(SurfaceActive, TextStrong, 0.15f), Color.clear, 0f, boxW: 6, boxH: 16);
             var hScrollThumb = RoundRect(16, 10, 3f, SurfaceActive, Color.clear, 0f, boxW: 16, boxH: 6);
             var toggleOff = CheckBox(FieldBg, BorderStrong, false);
             var toggleOffHover = CheckBox(FieldBg, Accent, false);
@@ -272,7 +402,8 @@ namespace BetterUnturnedMaps.UI
             var skin = ScriptableObject.Instantiate(baseSkin);
             skin.hideFlags = HideFlags.HideAndDontSave;
             skin.name = "BUM Theme";
-            if (Font != null) skin.font = Font;
+            owned.Add(skin);
+            if (Font != null || IsGame) skin.font = Font;
             skin.settings.cursorColor = Accent;
             skin.settings.selectionColor = new Color(Accent.r, Accent.g, Accent.b, 0.35f);
             skin.settings.doubleClickSelectsWord = true;
@@ -289,7 +420,7 @@ namespace BetterUnturnedMaps.UI
                 fontSize = 12, alignment = TextAnchor.MiddleCenter, border = Off(r + 1), clipping = TextClipping.Overflow, wordWrap = false,
                 padding = new RectOffset(10, 10, 5, 6), margin = new RectOffset(3, 3, 3, 3), overflow = Off(0),
             };
-            States(button, btn, btnHover, btnActive, Text, Color.white, Color.white);
+            States(button, btn, btnHover, btnActive, Text, TextStrong, TextStrong);
             skin.button = button;
 
             ButtonOn = new GUIStyle(button) { fontStyle = FontStyle.Bold };
@@ -320,8 +451,8 @@ namespace BetterUnturnedMaps.UI
             toggle.onActive.background = toggleOnHover;
             toggle.onFocused.background = toggleOn;
             TextColor(toggle, Text);
-            toggle.hover.textColor = Color.white;
-            toggle.onHover.textColor = Color.white;
+            toggle.hover.textColor = TextStrong;
+            toggle.onHover.textColor = TextStrong;
             skin.toggle = toggle;
 
             // Text fields
@@ -445,7 +576,64 @@ namespace BetterUnturnedMaps.UI
             WorldLabel = new GUIStyle(label) { richText = true, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, border = Off(9), padding = new RectOffset(8, 8, 2, 3) };
             WorldLabel.normal.background = pillMuted;
 
+            if (IsGame) GameStyles(look.Value.Skin, skin);
             Skin = skin;
+        }
+
+        /// <summary>Swap our boxes, buttons, fields, checkboxes and sliders for the game's.</summary>
+        private static void GameStyles(GUISkin game, GUISkin skin)
+        {
+            Texture2D box = game.button.normal.background, outlined = game.button.hover.background, pressed = game.button.active.background;
+            var ink = PressedInk(Opaque(Bg * Tint));
+            var round = Off(10);
+
+            foreach (var s in new[] { skin.button, Segment, Tile, ToolbarButton, Brand })
+            {
+                States(s, box, outlined, pressed, Text, Text, ink);
+                s.border = round;
+            }
+            foreach (var s in new[] { ButtonOn, SegmentOn, ToolbarButtonOn })
+            {
+                States(s, pressed, pressed, box, ink, ink, Text);
+                s.border = round;
+            }
+            States(TileOn, outlined, outlined, pressed, Text, Text, ink);
+            TileOn.border = round;
+            Segment.margin = SegmentOn.margin = new RectOffset(1, 1, 3, 3);
+
+            foreach (var s in new[] { skin.textField, skin.textArea })
+            {
+                States(s, box, outlined, outlined, Text, Text, Text);
+                s.focused.background = s.onFocused.background = outlined;
+                s.border = round;
+            }
+
+            Texture2D off = GameCheck(game.toggle.normal.background), offHover = GameCheck(game.toggle.hover.background);
+            Texture2D on = GameCheck(game.toggle.onNormal.background), onHover = GameCheck(game.toggle.onHover.background);
+            var toggle = skin.toggle;
+            toggle.normal.background = toggle.focused.background = off;
+            toggle.hover.background = toggle.active.background = offHover;
+            toggle.onNormal.background = toggle.onFocused.background = on;
+            toggle.onHover.background = toggle.onActive.background = onHover;
+            toggle.border = new RectOffset(20, 2, 18, 2);
+            toggle.overflow = new RectOffset(0, 0, -1, 0);
+            toggle.padding = new RectOffset(24, 4, 2, 3);
+
+            var knob = RoundRect(28, 18, 8f, Color.Lerp(Bg, IsDark ? Color.black : Color.white, 0.5f), BorderStrong);
+            var knobHover = RoundRect(28, 18, 8f, Color.Lerp(Bg, IsDark ? Color.black : Color.white, 0.5f), TextStrong);
+            var thumb = skin.horizontalSliderThumb;
+            thumb.fixedWidth = 28;
+            thumb.fixedHeight = 18;
+            thumb.normal.background = thumb.focused.background = knob;
+            thumb.hover.background = thumb.active.background = knobHover;
+            skin.horizontalSlider.fixedHeight = 18;
+            skin.horizontalSlider.margin = new RectOffset(6, 6, 4, 2);
+
+            TitleBar.normal.background = box;
+            TitleBar.border = round;
+            Title.alignment = TextAnchor.MiddleCenter;
+            foreach (var s in new[] { ToolbarBar.normal, ToolbarBar.onNormal, ToolbarBar.focused, ToolbarBar.onFocused }) s.background = Clear;
+            ToolbarButton.margin = ToolbarButtonOn.margin = new RectOffset(2, 2, 0, 0);
         }
 
         // ---- Chrome helpers (used by BumRoot and the preview harness) -------------------------------
@@ -475,6 +663,11 @@ namespace BetterUnturnedMaps.UI
         /// <summary>Section header: bold title with a hairline running to the right edge.</summary>
         public static void SectionHeader(string title)
         {
+            if (NativePanel.Now != null)
+            {
+                NativePanel.Now.Heading(title);
+                return;
+            }
             GUILayout.Space(6);
             GUILayout.BeginHorizontal();
             GUILayout.Label(title, Header, GUILayout.ExpandWidth(false));

@@ -21,7 +21,7 @@ namespace BetterUnturnedMaps.UI
 
         /// <summary>Should the system cursor be shown right now (pointer over our windows, not flying)?</summary>
         public static bool Wanted =>
-            Bum.Root != null && Bum.Root.UiVisible && Gui.MouseOverOurWindows
+            !NativeUi.On && Bum.Root != null && Bum.Root.UiVisible && Gui.MouseOverOurWindows
             && !(Level.isEditor && EditorApi.IsFlying);
 
         public static void LateUpdate()
@@ -32,7 +32,7 @@ namespace BetterUnturnedMaps.UI
                 EnsureTexture();
                 if (!shown)
                 {
-                    if (texture != null) Cursor.SetCursor(texture, Vector2.zero, CursorMode.Auto);
+                    if (texture != null) Cursor.SetCursor(texture, Vector2.zero, CursorMode.ForceSoftware);
                     shown = true;
                 }
                 if (!Cursor.visible) Cursor.visible = true;
@@ -69,7 +69,8 @@ namespace BetterUnturnedMaps.UI
                 color = Color.white;
                 scale = 1f;
             }
-            int size = Mathf.Clamp(Mathf.RoundToInt(20f * scale), 16, 64);
+            // Drawn by Unity, not Windows: Windows would resize it to its own cursor size.
+            int size = Mathf.Clamp(Mathf.RoundToInt(20f * scale), 8, 128);
             if (texture != null && size == textureSize && color == textureColor) return;
             try
             {
@@ -89,14 +90,18 @@ namespace BetterUnturnedMaps.UI
                 RenderTexture.active = prev;
                 RenderTexture.ReleaseTemporary(rt);
                 var px = tex.GetPixels();
-                for (int i = 0; i < px.Length; i++) px[i] *= color;
+                for (int i = 0; i < px.Length; i++)
+                {
+                    px[i] *= color;
+                    px[i].a = Mathf.LinearToGammaSpace(px[i].a); // the game blends its cursor brighter than Unity does
+                }
                 tex.SetPixels(px);
                 tex.Apply();
                 if (texture != null) UnityEngine.Object.Destroy(texture);
                 texture = tex;
                 textureSize = size;
                 textureColor = color;
-                if (shown) Cursor.SetCursor(texture, Vector2.zero, CursorMode.Auto);
+                if (shown) Cursor.SetCursor(texture, Vector2.zero, CursorMode.ForceSoftware);
             }
             catch (Exception e)
             {

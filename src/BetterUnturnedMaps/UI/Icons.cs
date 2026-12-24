@@ -65,7 +65,7 @@ namespace BetterUnturnedMaps.UI
             toWarm.RemoveAt(toWarm.Count - 1);
         }
 
-        private static Texture2D Get(string name)
+        internal static Texture2D Get(string name)
         {
             if (cache.TryGetValue(name, out var t) && t != null) return t;
             if (!Shapes.TryGetValue(name, out var shape)) return null;

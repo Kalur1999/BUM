@@ -7,7 +7,7 @@
     <AssemblyName>BetterUnturnedMaps</AssemblyName>
     <RootNamespace>BetterUnturnedMaps</RootNamespace>
     <!-- The one place to bump the version: DLL, in-game title, .module file and zip name follow it. -->
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS0612;CS0618;CS1591;MSB3277</NoWarn>

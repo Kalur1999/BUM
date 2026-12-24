@@ -225,13 +225,11 @@ namespace BetterUnturnedMaps.Features
         public override void DrawWindow()
         {
             GUILayout.BeginHorizontal();
-            bool enter = Event.current.type == EventType.KeyDown && (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter)
-                         && GUI.GetNameOfFocusedControl() == "BUM_search_q";
+            bool enter = Gui.Enter("search_q");
             Query = Gui.TextField("search_q", Query);
             if (GUILayout.Button(L.T("Search"), GUILayout.Width(70)) || enter)
             {
                 Run(Query);
-                if (enter) Event.current.Use();
             }
             GUILayout.EndHorizontal();
             Gui.Hint(L.T("Name text, asset id (e.g. 1234), GUID, #instanceId, or type:Kill / type:Culling for volumes. Searching an item name also lists which spawn tables drop it."));

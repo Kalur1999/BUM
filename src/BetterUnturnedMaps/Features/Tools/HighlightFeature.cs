@@ -20,7 +20,7 @@ namespace BetterUnturnedMaps.Features
         public override Vector2 DefaultWindowSize => new Vector2(380, 560);
 
         private const int MaxBoxes = 300, PerFrame = 1500;
-        private static readonly Color[] Colors = { Theme.Accent, Theme.AxisX, Theme.AxisZ, Theme.Warning, Color.magenta, Color.white };
+        private static readonly Color[] Colors = { Theme.Hex("B8EF0B"), Theme.Hex("F08D80"), Theme.Hex("86B8F2"), Theme.Hex("FFC24D"), Color.magenta, Color.white };
 
         public readonly List<LevelObject> Found = new List<LevelObject>();
         private readonly List<LevelObject> near = new List<LevelObject>();

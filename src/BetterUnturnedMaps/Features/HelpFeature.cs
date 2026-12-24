@@ -14,10 +14,11 @@ namespace BetterUnturnedMaps.Features
         public override bool AvailableInMenu => true;
         public override Vector2 DefaultWindowSize => new Vector2(460, 560);
 
-        internal const string Text =
-@"<b>Toolbar</b> at the bottom of the screen: each button opens its own window. Drag the toolbar and windows to move them. F8 hides and shows everything. Ctrl+Space searches every command.
+        internal const string BarText = "<b>Toolbar</b> at the bottom of the screen: each button opens its own window. Drag the toolbar and windows to move them. F8 hides and shows everything. Ctrl+Space searches every command.";
+        internal const string TabText = "<b>Tools</b> are in the game's own tabs, in the row under Unturned's buttons: Terrain, Environment, Spawns and Level. Co-op and the rest are in the BUM tab. Click the name of an open tool to move it to the other side of the screen. F8 hides and shows everything. Ctrl+Space searches every command.";
 
-<b>Co-op</b>: edit one map together. Open a map, press Start hosting and invite friends from Steam. Nobody forwards ports, and the map downloads for them by itself. New guests can only look at first; switch them to Edit to let them change things. If something looks wrong for a guest, the buttons at the bottom of their window get that part of the map from the host again.
+        internal const string Text =
+@"<b>Co-op</b>: edit one map together. Open a map, press Start hosting and invite friends from Steam. Nobody forwards ports, and the map downloads for them by itself. New guests can only look at first; switch them to Edit to let them change things. If something looks wrong for a guest, the buttons at the bottom of their window get that part of the map from the host again.
 
 <b>Browse</b>: pictures of every object, buildable and foliage. Click one, then place it with the key shown in the window. T opens foliage while the foliage brush is active.
 
@@ -58,11 +59,23 @@ Start the game without BattlEye: it blocks mods.";
                 Settings.Save();
             }
             GUILayout.EndHorizontal();
-            if (Settings.Current.ToolbarFree && GUILayout.Button(L.T("Put the toolbar back at the bottom middle")))
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(L.T("Style"));
+            GUILayout.FlexibleSpace();
+            int style = Settings.Current.Style == "unturned" ? 0 : 1;
+            int pickedStyle = Gui.Segment(style, new[] { "Unturned", "BUM" }, 100);
+            if (pickedStyle != style)
+            {
+                Settings.Current.Style = pickedStyle == 0 ? "unturned" : "bum";
+                Settings.Save();
+            }
+            GUILayout.EndHorizontal();
+            if (!NativeUi.On && Settings.Current.ToolbarFree && GUILayout.Button(L.T("Put the toolbar back at the bottom middle")))
             {
                 Settings.Current.ToolbarFree = false;
                 Settings.Save();
             }
+            GUILayout.Label(L.T(NativeUi.On ? TabText : BarText), Gui.Wrap);
             GUILayout.Label(L.T(Text), Gui.Wrap);
         }
     }

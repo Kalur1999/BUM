@@ -5,5 +5,6 @@ BetterUnturnedMaps
 2. Start Steam
 3. Open "Start Unturned (no BattlEye).bat" in that folder
 
-You should see a toolbar at the bottom of the main menu.
-To edit with friends, click Co-op. Everyone needs the mod.
+In the main menu, go to Workshop > Editor. You should see "Edit together (BUM)".
+Click it to edit with friends. Everyone needs the mod.
+In the editor, look under Terrain, Environment, Spawns, Level and BUM at the top.

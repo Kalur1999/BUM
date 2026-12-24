@@ -2,7 +2,7 @@
 
 Install steps are in the [README](../README.md). This page explains every window.
 
-- [Toolbar and windows](#toolbar-and-windows)
+- [Opening the tools](#opening-the-tools)
 - [Co-op](#co-op)
 - [Browse](#browse)
 - [Transform](#transform)
@@ -17,11 +17,23 @@ Install steps are in the [README](../README.md). This page explains every window
 - [Undo](#undo)
 - [Where files are saved](#where-files-are-saved)
 
-## Toolbar and windows
+## Opening the tools
 
-Click a button on the toolbar to open or close its window. You can drag the toolbar anywhere; **Help** has a button that puts it back. F8 hides everything. Ctrl+Space opens a search with every window, editor tab and command in it.
+There are two styles. Pick one under **Style** in **Help**.
 
-Drag a window by its title and resize it from the bottom right corner. The mod remembers where you left it. Hold the right mouse button to fly, like in the vanilla editor.
+- **Unturned** (default): the tools sit in the game's own editor tabs, in the row under Unturned's buttons. Click a tool to open it and its name to move it to the other side. One tool is open at a time. It uses the colours and theme from your game options. In the main menu, use **Workshop > Editor > Edit together (BUM)**.
+
+  | Tab | Our tools |
+  |---|---|
+  | Terrain | Terrain stamp, Random land, Collections |
+  | Environment | Lighting details, Road arrows, Map settings |
+  | Spawns | Spawn tool, Spawn tables |
+  | Level | Browse, Transform, Clipboard & Prefabs, Replace, Highlight, Search, City, Show and select |
+  | BUM | Co-op, chat, playing from here, assets, stats, backups and the rest |
+
+- **BUM**: separate green windows with a toolbar at the bottom, in the editor and the main menu. Drag a window by its title and resize it from the bottom right corner. You can keep several open and drag the toolbar anywhere; **Help** has a button that puts it back.
+
+F8 hides everything. Ctrl+Space opens a search with every tool, editor tab and command in it. Hold the right mouse button to fly, like in the vanilla editor.
 
 You can switch between English and Russian in **Help**.
 
@@ -149,7 +161,7 @@ If a friend places something from a Workshop item you don't have, it's invisible
 
 ## Tools
 
-The **Tools** button opens a list of extra windows.
+In the green style, the **Tools** button opens a list of these. In the Unturned style each one has its own button.
 
 ### Collections
 
